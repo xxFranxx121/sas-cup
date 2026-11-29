@@ -173,7 +173,7 @@ a {
     display: flex;
     align-items: center;
     gap: 28px;
-    margin-bottom: 32px;
+    margin-bottom: 20px;
     animation: rise 0.8s cubic-bezier(.2, .8, .2, 1) both;
 }
 
@@ -232,7 +232,7 @@ a {
         flex-direction: column;
         text-align: center;
         gap: 14px;
-        margin-bottom: 24px;
+        margin-bottom: 18px;
     }
 
     .hero__logo {
@@ -1218,22 +1218,25 @@ a {
     object-fit: cover;
 }
 
-/* Alianza destacada + patrocinadores agrupados */
+/* Alianza destacada */
+.partners,
 .partners--duo {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     gap: 12px;
-    margin-top: 18px;
+    margin-top: 16px;
 }
 
 .ally-line {
     display: inline-flex;
     align-items: center;
     gap: 10px;
+    max-width: 100%;
     padding: 5px 18px 5px 5px;
     border-radius: 999px;
     font-size: 0.9rem;
+    line-height: 1.35;
     color: var(--muted);
     background: linear-gradient(90deg, rgba(29, 107, 255, 0.28), rgba(34, 211, 238, 0.06));
     box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.35) inset;
@@ -1245,8 +1248,13 @@ a {
     box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.6) inset, 0 8px 24px -8px rgba(29, 107, 255, 0.6);
 }
 
+.ally-line__text {
+    text-align: left;
+}
+
 .ally-line strong {
     color: var(--text);
+    white-space: nowrap;
 }
 
 .ally-line .partner-logo {
@@ -1361,6 +1369,7 @@ a {
 }
 
 @media (max-width: 760px) {
+    .partners,
     .partners--duo {
         align-items: center;
     }
@@ -1374,17 +1383,17 @@ a {
     }
 }
 
-/* ---------- Sponsors oficiales (barra slide) ---------- */
+/* ---------- Patrocinadores oficiales (barra slide arriba) ---------- */
 .sponsors-section {
-    margin-top: 28px;
-    padding: 18px 0 20px;
+    margin: 0 0 24px;
+    padding: 14px 0 16px;
     border-radius: var(--radius);
     background: var(--glass);
     box-shadow: var(--shadow);
     backdrop-filter: blur(18px) saturate(140%);
     -webkit-backdrop-filter: blur(18px) saturate(140%);
     overflow: hidden;
-    animation: rise 0.8s 0.2s cubic-bezier(.2, .8, .2, 1) both;
+    animation: rise 0.8s 0.08s cubic-bezier(.2, .8, .2, 1) both;
 }
 
 .sponsors-section__head {
@@ -1395,7 +1404,7 @@ a {
     gap: 6px 12px;
     text-align: center;
     padding: 0 20px;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
 }
 
 .sponsors-section__eyebrow {
@@ -1425,7 +1434,7 @@ a {
 .sponsors-track {
     display: flex;
     width: max-content;
-    animation: sponsor-marquee 28s linear infinite;
+    animation: sponsor-marquee 34s linear infinite;
     will-change: transform;
 }
 
@@ -1443,8 +1452,8 @@ a {
 }
 
 .sponsor-tile {
-    width: 168px;
-    height: 68px;
+    width: 164px;
+    height: 66px;
     flex-shrink: 0;
     padding: 10px 16px;
     border-radius: 12px;
@@ -1468,6 +1477,40 @@ a {
     height: auto;
     object-fit: contain;
     display: block;
+}
+
+.sponsor-tile__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: #ffffff;
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.sponsor-tile__brand img {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    flex-shrink: 0;
+}
+
+.sponsor-tile--mcdonalds {
+    background: linear-gradient(135deg, #240c10, #130e1c);
+    box-shadow: 0 8px 20px -10px rgba(232, 32, 42, 0.45), 0 0 0 1px rgba(255, 199, 44, 0.36) inset;
+    padding: 10px 14px;
+}
+
+.sponsor-tile--coca {
+    background: #f40009;
+    padding: 15px 22px;
+}
+
+.sponsor-tile--powerade {
+    background: linear-gradient(135deg, #06182c, #0a3159);
+    box-shadow: 0 8px 20px -10px rgba(0, 180, 255, 0.45), 0 0 0 1px rgba(0, 180, 255, 0.48) inset;
+    padding: 14px 20px;
 }
 
 .sponsor-tile--moplex {
@@ -1518,12 +1561,26 @@ a {
 }
 
 @media (max-width: 520px) {
+    .ally-line {
+        padding: 6px 14px 6px 8px;
+        gap: 9px;
+        border-radius: 16px;
+        font-size: 0.78rem;
+        line-height: 1.3;
+    }
+
+    .ally-line .partner-logo {
+        width: 30px;
+        height: 30px;
+    }
+
     .sponsors-section {
-        padding: 16px 0 18px;
+        margin-bottom: 20px;
+        padding: 12px 0 14px;
     }
 
     .sponsors-track {
-        animation-duration: 24s;
+        animation-duration: 28s;
     }
 
     .sponsors-list {
@@ -1532,10 +1589,28 @@ a {
     }
 
     .sponsor-tile {
-        width: 140px;
-        height: 58px;
+        width: 138px;
+        height: 56px;
         padding: 8px 12px;
         border-radius: 11px;
+    }
+
+    .sponsor-tile__brand {
+        gap: 7px;
+        font-size: 0.8rem;
+    }
+
+    .sponsor-tile__brand img {
+        width: 28px;
+        height: 28px;
+    }
+
+    .sponsor-tile--coca {
+        padding: 13px 18px;
+    }
+
+    .sponsor-tile--powerade {
+        padding: 12px 16px;
     }
 
     .sponsor-tile--moplex {
