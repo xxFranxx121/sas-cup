@@ -13,7 +13,8 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sascup.com/">
     <meta property="og:title" content="Inscripción SAS CUP 2026">
-    <meta property="og:description" content="8 equipos · Copa Oro y Copa Plata · 26 y 27 de diciembre. ¡Inscribí tu equipo!">
+    <meta property="og:description"
+        content="8 equipos · Copa Oro y Copa Plata · 26 y 27 de diciembre. ¡Inscribí tu equipo!">
     <meta property="og:image" content="https://sascup.com/assets/img/2026/fondo.jpg">
 
     <link rel="icon" type="image/png" href="assets/img/2026/icono.png">
@@ -22,9 +23,10 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=9">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=11">
 </head>
 
 <body>
@@ -48,22 +50,34 @@
                 <div class="partners partners--duo" id="partners-duo">
                     <p class="ally-line">
                         <span class="partner-logo partner-logo--ultra" aria-hidden="true">
-                            <img src="assets/img/sponsors/ultra-eventos-icon.png" alt="Ultra Eventos SDE" width="536" height="536">
+                            <img src="assets/img/sponsors/ultra-eventos-icon.png" alt="Ultra Eventos SDE" width="536"
+                                height="536">
                         </span>
                         <span>Organizado en alianza con <strong>Ultra Eventos SDE</strong></span>
                     </p>
-                    <div class="sponsor sponsor-group">
+                    <div class="sponsor sponsor-group sponsor-group--main">
                         <small>Patrocinadores oficiales</small>
                         <div class="sponsor-group__items">
                             <span class="sponsor-group__item">
                                 <span class="sponsor-seal__logo">
-                                    <img src="assets/img/sponsors/mcdonalds-logo.png" alt="McDonald's" width="2102" height="2102">
+                                    <img src="assets/img/sponsors/mcdonalds-logo.png" alt="McDonald's" width="2102"
+                                        height="2102">
                                 </span>
                                 <strong>McDonald's</strong>
                             </span>
                             <span class="sponsor-group__divider" aria-hidden="true"></span>
                             <span class="sponsor-group__item">
-                                <img class="sponsor-logo-full sponsor-logo-full--moplex" src="assets/img/sponsors/moplex-pill-red.png" alt="Moplex" width="450" height="148">
+                                <span class="sponsor-pill sponsor-pill--coca">
+                                    <img src="assets/img/sponsors/coca-cola-white.png" alt="Coca-Cola" width="700"
+                                        height="220">
+                                </span>
+                            </span>
+                            <span class="sponsor-group__divider" aria-hidden="true"></span>
+                            <span class="sponsor-group__item">
+                                <span class="sponsor-pill sponsor-pill--powerade">
+                                    <img src="assets/img/sponsors/powerade-white.png" alt="Powerade" width="700"
+                                        height="232">
+                                </span>
                             </span>
                         </div>
                     </div>
@@ -102,7 +116,9 @@
                         <span>Seña para reservar el lugar</span>
                         <strong>$20.000</strong>
                     </div>
-                    <p class="price__note"><strong>Pago único que incluye la participación en todo el torneo. No se cobra por partido.</strong><br><br>Solo necesitás abonar la seña para asegurar tu lugar. El saldo restante se paga antes del inicio del torneo.</p>
+                    <p class="price__note"><strong>Pago único que incluye la participación en todo el torneo. No se
+                            cobra por partido.</strong><br><br>Solo necesitás abonar la seña para asegurar tu lugar. El
+                        saldo restante se paga antes del inicio del torneo.</p>
                 </div>
 
                 <details class="card format" open>
@@ -166,8 +182,8 @@
 
                     <form id="registration-form" novalidate>
                         <!-- Honeypot anti-spam -->
-                        <input type="text" name="website" id="field-website" class="hp" tabindex="-1"
-                            autocomplete="off" aria-hidden="true">
+                        <input type="text" name="website" id="field-website" class="hp" tabindex="-1" autocomplete="off"
+                            aria-hidden="true">
 
                         <!-- 1. Equipo -->
                         <fieldset class="block">
@@ -181,7 +197,8 @@
                             </div>
 
                             <div class="field">
-                                <label for="field-instagram">Instagram del equipo <span class="opt">(opcional)</span></label>
+                                <label for="field-instagram">Instagram del equipo <span
+                                        class="opt">(opcional)</span></label>
                                 <div class="input-prefix">
                                     <span>@</span>
                                     <input id="field-instagram" name="instagram" type="text" maxlength="60"
@@ -239,8 +256,8 @@
                                 <label for="field-whatsapp">Número de WhatsApp <span class="req">*</span></label>
                                 <div class="input-prefix">
                                     <span>+54</span>
-                                    <input id="field-whatsapp" name="whatsapp" type="tel" inputmode="tel"
-                                        maxlength="20" placeholder="9 385 412-3456" required autocomplete="tel-national">
+                                    <input id="field-whatsapp" name="whatsapp" type="tel" inputmode="tel" maxlength="20"
+                                        placeholder="9 385 412-3456" required autocomplete="tel-national">
                                 </div>
                                 <small class="field__hint">Con código de área, sin 0 ni 15.</small>
                                 <small class="field__error" data-error-for="field-whatsapp"></small>
@@ -282,8 +299,8 @@
                             <div class="field">
                                 <span class="label">Comprobante de pago <span class="req">*</span></span>
                                 <label class="drop drop--wide" for="field-receipt" data-drop="receipt">
-                                    <input id="field-receipt" name="receipt" type="file" accept="image/*,application/pdf"
-                                        required>
+                                    <input id="field-receipt" name="receipt" type="file"
+                                        accept="image/*,application/pdf" required>
                                     <span class="drop__empty">
                                         <svg viewBox="0 0 24 24" aria-hidden="true">
                                             <path d="M6 3h9l4 4v14H6z" />
@@ -328,6 +345,71 @@
                 </div>
             </section>
         </div>
+
+        <!-- ============ Acompañan la SAS CUP ============ -->
+        <section class="sponsors-section sponsors-marquee" aria-labelledby="sponsors-title">
+            <div class="sponsors-section__head">
+                <h2 id="sponsors-title" class="sponsors-section__eyebrow">Acompañan la SAS CUP 2026</h2>
+            </div>
+
+            <div class="sponsors-viewport">
+                <div class="sponsors-track">
+                    <ul class="sponsors-list">
+                        <li class="sponsor-tile sponsor-tile--moplex">
+                            <img src="assets/img/sponsors/moplex-logo-white.png" alt="Moplex" width="3312" height="896">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--abasto">
+                            <img src="assets/img/sponsors/el-abasto-color.png" alt="El Abasto Mercado de Carnes" width="700" height="395">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--palau">
+                            <img src="assets/img/sponsors/palau-color.png" alt="Palau Panificados" width="700" height="508">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--sondepaz">
+                            <img src="assets/img/sponsors/son-de-paz-color.png" alt="Son de Paz" width="700" height="702">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--indumentaria">
+                            <img src="assets/img/sponsors/indumentaria-color.png" alt="Indumentaria Santiago" width="700" height="323">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--motoclan">
+                            <img src="assets/img/sponsors/moto-clan-color.png" alt="Moto Clan" width="700" height="255">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--biondo">
+                            <img src="assets/img/sponsors/il-biondo-color.png" alt="il Biondo Gelateria" width="532" height="149">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--maga">
+                            <img src="assets/img/sponsors/maga-color.png" alt="MAGA Empresa de Limpieza" width="700" height="208">
+                        </li>
+                    </ul>
+
+                    <ul class="sponsors-list" aria-hidden="true">
+                        <li class="sponsor-tile sponsor-tile--moplex">
+                            <img src="assets/img/sponsors/moplex-logo-white.png" alt="" width="3312" height="896">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--abasto">
+                            <img src="assets/img/sponsors/el-abasto-color.png" alt="" width="700" height="395">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--palau">
+                            <img src="assets/img/sponsors/palau-color.png" alt="" width="700" height="508">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--sondepaz">
+                            <img src="assets/img/sponsors/son-de-paz-color.png" alt="" width="700" height="702">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--indumentaria">
+                            <img src="assets/img/sponsors/indumentaria-color.png" alt="" width="700" height="323">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--motoclan">
+                            <img src="assets/img/sponsors/moto-clan-color.png" alt="" width="700" height="255">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--biondo">
+                            <img src="assets/img/sponsors/il-biondo-color.png" alt="" width="532" height="149">
+                        </li>
+                        <li class="sponsor-tile sponsor-tile--maga">
+                            <img src="assets/img/sponsors/maga-color.png" alt="" width="700" height="208">
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
 
         <footer class="footer">
             <a href="https://www.instagram.com/sascupoficial/" target="_blank" rel="noopener" id="link-instagram">
