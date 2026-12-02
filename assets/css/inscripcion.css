@@ -668,7 +668,7 @@ a {
 
 .launch-actions {
     display: grid;
-    grid-template-columns: 1fr auto;
+    grid-template-columns: 1fr;
     gap: 12px;
     align-items: center;
 }
@@ -682,29 +682,6 @@ a {
     padding: 0 20px;
 }
 
-.btn-secondary {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 58px;
-    padding: 0 20px;
-    border-radius: 14px;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.9rem;
-    color: var(--silver);
-    text-decoration: none;
-    background: rgba(255, 255, 255, 0.05);
-    box-shadow: 0 0 0 1px var(--line-strong) inset;
-    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-    white-space: nowrap;
-}
-
-.btn-secondary:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: var(--text);
-}
-
 @media (max-width: 560px) {
     .countdown {
         padding: 14px 12px;
@@ -716,14 +693,6 @@ a {
 
     .countdown__unit {
         padding: 12px 4px 10px;
-    }
-
-    .launch-actions {
-        grid-template-columns: 1fr;
-    }
-
-    .btn-secondary {
-        height: 48px;
     }
 }
 

@@ -458,4 +458,3 @@ $("#link-instagram")?.addEventListener("click", () => trackEvent("click_social",
 $("#link-whatsapp")?.addEventListener("click", () => trackEvent("click_social", { channel: "whatsapp_footer" }));
 $("#btn-whatsapp")?.addEventListener("click", () => trackEvent("click_social", { channel: "whatsapp_success" }));
 $("#btn-launch-instagram")?.addEventListener("click", () => trackEvent("click_social", { channel: "instagram_launch" }));
-$("#btn-launch-2025")?.addEventListener("click", () => trackEvent("click_navigation", { target: "edition_2025" }));
