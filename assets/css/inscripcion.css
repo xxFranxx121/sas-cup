@@ -158,6 +158,10 @@ a {
     .layout {
         grid-template-columns: 1fr;
     }
+
+    .launch-card {
+        order: -1;
+    }
 }
 
 .card {
@@ -199,6 +203,18 @@ a {
 
 .eyebrow::before {
     display: none;
+}
+
+.eyebrow--closed {
+    color: var(--gold);
+}
+
+.eyebrow__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--gold);
+    box-shadow: 0 0 10px rgba(245, 200, 106, 0.85);
 }
 
 .hero__title {
@@ -518,6 +534,197 @@ a {
     text-align: center;
     font-size: 0.8rem;
     color: var(--faint);
+}
+
+/* ---------- Cuenta regresiva / Próximamente ---------- */
+.launch-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.launch-card__badge {
+    align-self: flex-start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: #ffe2a3;
+    background: rgba(245, 200, 106, 0.14);
+    box-shadow: 0 0 0 1px rgba(245, 200, 106, 0.35) inset;
+}
+
+.launch-card__dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold);
+}
+
+.launch-card__title {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-size: clamp(1.45rem, 3vw, 1.9rem);
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--text);
+}
+
+.launch-card__sub {
+    color: var(--muted);
+    font-size: 0.95rem;
+    line-height: 1.55;
+    margin-top: -10px;
+}
+
+.countdown {
+    padding: 18px;
+    border-radius: 16px;
+    background: linear-gradient(155deg, rgba(29, 107, 255, 0.14), rgba(7, 19, 48, 0.72));
+    box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.24) inset;
+}
+
+.countdown__label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--cyan);
+    text-align: center;
+    margin-bottom: 14px;
+}
+
+.countdown__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.countdown__unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 8px 12px;
+    border-radius: 12px;
+    background: rgba(3, 8, 23, 0.72);
+    box-shadow: 0 0 0 1px var(--line) inset;
+}
+
+.countdown__value {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    font-size: clamp(1.55rem, 3.6vw, 2.2rem);
+    line-height: 1;
+    color: var(--text);
+}
+
+.countdown__name {
+    margin-top: 6px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.countdown__live {
+    text-align: center;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 1.05rem;
+    color: var(--ok);
+    padding: 8px 0;
+}
+
+.coming-box {
+    padding: 16px 18px;
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.03);
+    box-shadow: 0 0 0 1px var(--line) inset;
+}
+
+.coming-box__title {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--silver);
+    margin-bottom: 10px;
+}
+
+.coming-list {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.launch-actions {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    align-items: center;
+}
+
+.launch-actions__ig {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    margin-top: 0;
+    padding: 0 20px;
+}
+
+.btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 58px;
+    padding: 0 20px;
+    border-radius: 14px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--silver);
+    text-decoration: none;
+    background: rgba(255, 255, 255, 0.05);
+    box-shadow: 0 0 0 1px var(--line-strong) inset;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+    white-space: nowrap;
+}
+
+.btn-secondary:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--text);
+}
+
+@media (max-width: 560px) {
+    .countdown {
+        padding: 14px 12px;
+    }
+
+    .countdown__grid {
+        gap: 8px;
+    }
+
+    .countdown__unit {
+        padding: 12px 4px 10px;
+    }
+
+    .launch-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .btn-secondary {
+        height: 48px;
+    }
 }
 
 .hp {

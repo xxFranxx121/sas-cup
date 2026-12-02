@@ -4,17 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <title>Inscripción SAS CUP 2026 | 26 y 27 de diciembre · Santiago del Estero</title>
+    <title>SAS CUP 2026 · Inscripciones cerradas | 26 y 27 de diciembre</title>
     <meta name="description"
-        content="Inscribí tu equipo en la SAS CUP 2026. 8 equipos, Copa Oro y Copa Plata, árbitros AFA. 26 y 27 de diciembre en El Chañar, Santiago Capital.">
+        content="Inscripciones cerradas para la SAS CUP 2026. Muy pronto llega la web oficial con equipos, fixture y estadísticas. 26 y 27 de diciembre en El Chañar, Santiago Capital.">
     <meta name="theme-color" content="#030817">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://sascup.com/">
-    <meta property="og:title" content="Inscripción SAS CUP 2026">
+    <meta property="og:title" content="SAS CUP 2026 · Cupos completos">
     <meta property="og:description"
-        content="8 equipos · Copa Oro y Copa Plata · 26 y 27 de diciembre. ¡Inscribí tu equipo!">
+        content="¡Inscripciones cerradas! Muy pronto llega la web oficial del torneo. 26 y 27 de diciembre en El Chañar.">
     <meta property="og:image" content="https://sascup.com/assets/img/2026/fondo.jpg">
 
     <link rel="icon" type="image/png" href="assets/img/2026/icono.png">
@@ -26,7 +26,16 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=12">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=13">
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { dataLayer.push(arguments); }
+        gtag("js", new Date());
+        gtag("config", "G-4YS0Z68QMK");
+    </script>
 </head>
 
 <body>
@@ -38,8 +47,8 @@
         <header class="hero">
             <img class="hero__logo" src="assets/img/2026/logo.png" alt="Logo SAS CUP 2026" width="800" height="600">
             <div class="hero__text">
-                <p class="eyebrow">Inscripciones abiertas</p>
-                <h1 class="hero__title">Inscribí a tu equipo</h1>
+                <p class="eyebrow eyebrow--closed"><span class="eyebrow__dot" aria-hidden="true"></span>Inscripciones cerradas</p>
+                <h1 class="hero__title">¡Se viene la SAS CUP 2026!</h1>
                 <p class="hero__meta">
                     <span>Sáb 26 y Dom 27 de diciembre</span>
                     <span class="dot" aria-hidden="true"></span>
@@ -170,20 +179,6 @@
                     </div>
                 </div>
 
-                <div class="card price">
-                    <div class="price__row">
-                        <span>Precio total por equipo</span>
-                        <strong>$168.000</strong>
-                    </div>
-                    <div class="price__row price__row--accent">
-                        <span>Seña para reservar el lugar</span>
-                        <strong>$20.000</strong>
-                    </div>
-                    <p class="price__note"><strong>Pago único que incluye la participación en todo el torneo. No se
-                            cobra por partido.</strong><br><br>Solo necesitás abonar la seña para asegurar tu lugar. El
-                        saldo restante se paga antes del inicio del torneo.</p>
-                </div>
-
                 <details class="card format" open>
                     <summary>
                         <span>Formato del torneo</span>
@@ -237,174 +232,58 @@
                 </details>
             </aside>
 
-            <!-- ============ Formulario ============ -->
-            <section class="card form-card" aria-labelledby="form-title">
-                <div id="form-view">
-                    <h2 id="form-title" class="form-card__title">Formulario de inscripción</h2>
-                    <p class="form-card__sub">Los campos con <span class="req">*</span> son obligatorios.</p>
-
-                    <form id="registration-form" novalidate>
-                        <!-- Honeypot anti-spam -->
-                        <input type="text" name="website" id="field-website" class="hp" tabindex="-1" autocomplete="off"
-                            aria-hidden="true">
-
-                        <!-- 1. Equipo -->
-                        <fieldset class="block">
-                            <legend><span class="block__num">1</span> Datos del equipo</legend>
-
-                            <div class="field">
-                                <label for="field-team">Nombre del equipo <span class="req">*</span></label>
-                                <input id="field-team" name="teamName" type="text" maxlength="60"
-                                    placeholder="Ej: Hermas FC" required autocomplete="organization">
-                                <small class="field__error" data-error-for="field-team"></small>
-                            </div>
-
-                            <div class="field">
-                                <label for="field-instagram">Instagram del equipo <span
-                                        class="opt">(opcional)</span></label>
-                                <div class="input-prefix">
-                                    <span>@</span>
-                                    <input id="field-instagram" name="instagram" type="text" maxlength="60"
-                                        placeholder="usuario" autocapitalize="off" autocorrect="off" spellcheck="false">
-                                </div>
-                                <small class="field__error" data-error-for="field-instagram"></small>
-                            </div>
-
-                            <div class="grid-2">
-                                <div class="field">
-                                    <span class="label">Logo o escudo <span class="req">*</span></span>
-                                    <label class="drop" for="field-logo" data-drop="logo">
-                                        <input id="field-logo" name="logo" type="file" accept="image/*" required>
-                                        <span class="drop__empty">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                                <path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z" />
-                                            </svg>
-                                            <span><b>Subir escudo</b><br>PNG o JPG</span>
-                                        </span>
-                                        <span class="drop__preview" hidden></span>
-                                    </label>
-                                    <small class="field__error" data-error-for="field-logo"></small>
-                                </div>
-
-                                <div class="field">
-                                    <span class="label">Foto del equipo <span class="opt">(opcional)</span></span>
-                                    <label class="drop" for="field-photo" data-drop="photo">
-                                        <input id="field-photo" name="photo" type="file" accept="image/*">
-                                        <span class="drop__empty">
-                                            <svg viewBox="0 0 24 24" aria-hidden="true">
-                                                <path d="M4 7h3l2-2h6l2 2h3v12H4z" />
-                                                <circle cx="12" cy="13" r="3.5" />
-                                            </svg>
-                                            <span><b>Subir foto</b><br>Plantel completo</span>
-                                        </span>
-                                        <span class="drop__preview" hidden></span>
-                                    </label>
-                                    <small class="field__error" data-error-for="field-photo"></small>
-                                </div>
-                            </div>
-                        </fieldset>
-
-                        <!-- 2. Delegado -->
-                        <fieldset class="block">
-                            <legend><span class="block__num">2</span> Responsable / delegado</legend>
-
-                            <div class="field">
-                                <label for="field-delegate">Nombre y apellido <span class="req">*</span></label>
-                                <input id="field-delegate" name="delegateName" type="text" maxlength="80"
-                                    placeholder="Ej: Juan Pérez" required autocomplete="name">
-                                <small class="field__error" data-error-for="field-delegate"></small>
-                            </div>
-
-                            <div class="field">
-                                <label for="field-whatsapp">Número de WhatsApp <span class="req">*</span></label>
-                                <div class="input-prefix">
-                                    <span>+54</span>
-                                    <input id="field-whatsapp" name="whatsapp" type="tel" inputmode="tel" maxlength="20"
-                                        placeholder="9 385 412-3456" required autocomplete="tel-national">
-                                </div>
-                                <small class="field__hint">Con código de área, sin 0 ni 15.</small>
-                                <small class="field__error" data-error-for="field-whatsapp"></small>
-                            </div>
-                        </fieldset>
-
-                        <!-- 3. Seña -->
-                        <fieldset class="block">
-                            <legend><span class="block__num">3</span> Seña de inscripción <span
-                                    class="pill">$20.000</span></legend>
-
-                            <p class="block__lead">Transferí la seña a esta cuenta y subí el comprobante.</p>
-
-                            <div class="bank">
-                                <div class="bank__row">
-                                    <div>
-                                        <span class="bank__label">CBU</span>
-                                        <span class="bank__value mono" id="bank-cbu">4530000800015947716129</span>
-                                    </div>
-                                    <button type="button" class="copy" data-copy="4530000800015947716129"
-                                        id="copy-cbu">Copiar</button>
-                                </div>
-                                <div class="bank__row">
-                                    <div>
-                                        <span class="bank__label">Alias</span>
-                                        <span class="bank__value mono" id="bank-alias">SASCUP2026</span>
-                                    </div>
-                                    <button type="button" class="copy" data-copy="SASCUP2026"
-                                        id="copy-alias">Copiar</button>
-                                </div>
-                                <div class="bank__row">
-                                    <div>
-                                        <span class="bank__label">Titular</span>
-                                        <span class="bank__value">Leandro Emilio Vittar</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="field">
-                                <span class="label">Comprobante de pago <span class="req">*</span></span>
-                                <label class="drop drop--wide" for="field-receipt" data-drop="receipt">
-                                    <input id="field-receipt" name="receipt" type="file"
-                                        accept="image/*,application/pdf" required>
-                                    <span class="drop__empty">
-                                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                                            <path d="M6 3h9l4 4v14H6z" />
-                                            <path d="M9 12h6M9 16h6" />
-                                        </svg>
-                                        <span><b>Subir comprobante</b><br>Captura o PDF</span>
-                                    </span>
-                                    <span class="drop__preview" hidden></span>
-                                </label>
-                                <small class="field__error" data-error-for="field-receipt"></small>
-                            </div>
-                        </fieldset>
-
-                        <div class="form-alert" id="form-alert" role="alert" hidden></div>
-
-                        <button type="submit" class="btn-submit" id="btn-submit">
-                            <span class="btn-submit__label">Enviar inscripción</span>
-                            <span class="btn-submit__spinner" aria-hidden="true"></span>
-                        </button>
-                    </form>
+            <!-- ============ Inscripciones cerradas y cuenta regresiva ============ -->
+            <section class="card form-card launch-card" aria-labelledby="launch-title">
+                <div class="launch-card__badge">
+                    <span class="launch-card__dot" aria-hidden="true"></span>
+                    Cupos completos · 8 equipos confirmados
                 </div>
 
-                <!-- Pantalla de éxito -->
-                <div id="success-view" class="success" hidden tabindex="-1">
-                    <div class="success__badge" aria-hidden="true">
-                        <svg viewBox="0 0 24 24">
-                            <path d="M5 12.5l4.5 4.5L19 7.5" />
-                        </svg>
+                <h2 id="launch-title" class="launch-card__title">Falta poco para que ruede la pelota</h2>
+                <p class="launch-card__sub">Las inscripciones ya cerraron. Muy pronto vas a poder ver acá la web
+                    oficial del torneo con los equipos, cruces, fixture y estadísticas en vivo.</p>
+
+                <div class="countdown" id="countdown" data-target="2026-12-26T18:00:00-03:00"
+                    aria-label="Cuenta regresiva al inicio del torneo">
+                    <p class="countdown__label">Cuenta regresiva · Sáb 26 de diciembre, 18:00 hs</p>
+                    <div class="countdown__grid" id="countdown-grid">
+                        <div class="countdown__unit">
+                            <span class="countdown__value" id="cd-days">--</span>
+                            <span class="countdown__name">Días</span>
+                        </div>
+                        <div class="countdown__unit">
+                            <span class="countdown__value" id="cd-hours">--</span>
+                            <span class="countdown__name">Horas</span>
+                        </div>
+                        <div class="countdown__unit">
+                            <span class="countdown__value" id="cd-mins">--</span>
+                            <span class="countdown__name">Minutos</span>
+                        </div>
+                        <div class="countdown__unit">
+                            <span class="countdown__value" id="cd-secs">--</span>
+                            <span class="countdown__name">Segundos</span>
+                        </div>
                     </div>
-                    <h2 class="success__title">¡Inscripción enviada!</h2>
-                    <p class="success__text"><strong id="success-team">Tu equipo</strong> ya está en la lista. Vamos a
-                        revisar el comprobante y te confirmamos por WhatsApp.</p>
-                    <a class="btn-wa" id="btn-whatsapp" href="https://wa.me/5493854999100" target="_blank"
-                        rel="noopener">
-                        <svg viewBox="0 0 24 24" aria-hidden="true">
-                            <path
-                                d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.4.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.1.4.1.6-.1l.8-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.2z" />
-                        </svg>
-                        Avisar por WhatsApp
+                    <p class="countdown__live" id="countdown-live" hidden>⚽ ¡Ya arrancó la SAS CUP 2026 en El Chañar!</p>
+                </div>
+
+                <div class="coming-box">
+                    <p class="coming-box__title">Próximamente en sascup.com</p>
+                    <ul class="coming-list">
+                        <li>🛡️ Escudos y planteles de los 8 equipos</li>
+                        <li>🏆 Llaves de Copa Oro y Copa Plata</li>
+                        <li>📊 Resultados, goleadores y figuras partido a partido</li>
+                    </ul>
+                </div>
+
+                <div class="launch-actions">
+                    <a class="btn-submit launch-actions__ig" id="btn-launch-instagram"
+                        href="https://www.instagram.com/sascupoficial/" target="_blank" rel="noopener">
+                        Seguinos en @sascupoficial
                     </a>
-                    <button type="button" class="btn-ghost" id="btn-new">Inscribir otro equipo</button>
+                    <a class="btn-secondary" id="btn-launch-2025" href="2025/index.html">
+                        Ver edición 2025
+                    </a>
                 </div>
             </section>
         </div>
@@ -429,7 +308,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js"></script>
+    <script src="assets/js/inscripcion.js?v=2"></script>
 </body>
 
 </html>

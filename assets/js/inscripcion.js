@@ -57,6 +57,10 @@ function setError(inputId, msg) {
 
 const fmtMB = (bytes) => (bytes / 1024 / 1024).toFixed(1) + " MB";
 
+function trackEvent(name, params = {}) {
+    if (typeof window.gtag === "function") window.gtag("event", name, params);
+}
+
 /* ---------- Normalización / validación ---------- */
 function normalizeInstagram(value) {
     let v = value.trim();
@@ -302,6 +306,7 @@ $$(".copy").forEach((btn) => {
         btn.textContent = "¡Copiado!";
         btn.classList.add("is-copied");
         toast("Copiado al portapapeles");
+        trackEvent("copy_bank_detail", { field: btn.id === "copy-alias" ? "alias" : "cbu" });
         setTimeout(() => {
             btn.textContent = "Copiar";
             btn.classList.remove("is-copied");
@@ -333,68 +338,71 @@ function showSuccess(teamName, delegateName) {
     const msg = `¡Hola! Acabo de inscribir a *${teamName}* en la SAS CUP 2026 y ya envié el comprobante de la seña. Delegado: ${delegateName}.`;
     $("#btn-whatsapp").href = `https://wa.me/${ORG_WHATSAPP}?text=${encodeURIComponent(msg)}`;
 
+    trackEvent("registration_submitted");
     view.hidden = false;
     view.scrollIntoView({ behavior: "smooth", block: "center" });
     view.focus({ preventScroll: true });
 }
 
-form.addEventListener("submit", async (e) => {
-    e.preventDefault();
-    hideAlert();
-    if (!validate()) return;
+if (form) {
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert();
+        if (!validate()) return;
 
-    const teamName = $("#field-team").value.trim();
-    const delegateName = $("#field-delegate").value.trim();
+        const teamName = $("#field-team").value.trim();
+        const delegateName = $("#field-delegate").value.trim();
 
-    setLoading(true);
-    try {
-        const payload = {
-            teamName,
-            instagram: normalizeInstagram($("#field-instagram").value),
-            delegateName,
-            whatsapp: normalizeWhatsapp($("#field-whatsapp").value),
-            website: $("#field-website").value, // honeypot
-            files: {
-                logo: await fileToPayload(processed.logo),
-                photo: await fileToPayload(processed.photo),
-                receipt: await fileToPayload(processed.receipt),
-            },
-        };
+        setLoading(true);
+        try {
+            const payload = {
+                teamName,
+                instagram: normalizeInstagram($("#field-instagram").value),
+                delegateName,
+                whatsapp: normalizeWhatsapp($("#field-whatsapp").value),
+                website: $("#field-website").value, // honeypot
+                files: {
+                    logo: await fileToPayload(processed.logo),
+                    photo: await fileToPayload(processed.photo),
+                    receipt: await fileToPayload(processed.receipt),
+                },
+            };
 
-        if (!SCRIPT_URL) {
-            console.info("[SAS CUP] Modo prueba: no hay SCRIPT_URL configurada. Datos:", {
-                ...payload,
-                files: Object.fromEntries(
-                    Object.entries(payload.files).map(([k, v]) => [k, v && `${v.name} (${v.type})`])
-                ),
+            if (!SCRIPT_URL) {
+                console.info("[SAS CUP] Modo prueba: no hay SCRIPT_URL configurada. Datos:", {
+                    ...payload,
+                    files: Object.fromEntries(
+                        Object.entries(payload.files).map(([k, v]) => [k, v && `${v.name} (${v.type})`])
+                    ),
+                });
+                await new Promise((r) => setTimeout(r, 1200));
+                showSuccess(teamName, delegateName);
+                return;
+            }
+
+            // text/plain evita el preflight CORS que Apps Script no soporta
+            const res = await fetch(SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(payload),
             });
-            await new Promise((r) => setTimeout(r, 1200));
+            const data = await res.json().catch(() => ({}));
+            if (!res.ok || !data.ok) throw new Error(data.error || "server");
+
             showSuccess(teamName, delegateName);
-            return;
+        } catch (err) {
+            console.error(err);
+            showAlert(
+                "No pudimos enviar la inscripción. Revisá tu conexión y probá de nuevo. Si sigue fallando, escribinos por WhatsApp al +54 9 3854 99-9100."
+            );
+        } finally {
+            setLoading(false);
         }
-
-        // text/plain evita el preflight CORS que Apps Script no soporta
-        const res = await fetch(SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(payload),
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.ok) throw new Error(data.error || "server");
-
-        showSuccess(teamName, delegateName);
-    } catch (err) {
-        console.error(err);
-        showAlert(
-            "No pudimos enviar la inscripción. Revisá tu conexión y probá de nuevo. Si sigue fallando, escribinos por WhatsApp al +54 9 3854 99-9100."
-        );
-    } finally {
-        setLoading(false);
-    }
-});
+    });
+}
 
 /* ---------- Inscribir otro equipo ---------- */
-$("#btn-new").addEventListener("click", () => {
+$("#btn-new")?.addEventListener("click", () => {
     form.reset();
     $$(".drop").forEach((drop) => clearDrop(drop, drop.dataset.drop));
     $$(".field.is-invalid").forEach((f) => f.classList.remove("is-invalid"));
@@ -404,3 +412,50 @@ $("#btn-new").addEventListener("click", () => {
     $("#form-view").hidden = false;
     $("#form-title").scrollIntoView({ behavior: "smooth", block: "start" });
 });
+
+/* ---------- Cuenta regresiva al torneo ---------- */
+function initCountdown() {
+    const root = $("#countdown");
+    if (!root) return;
+
+    const target = new Date(root.dataset.target).getTime();
+    const grid = $("#countdown-grid");
+    const live = $("#countdown-live");
+    const daysEl = $("#cd-days");
+    const hoursEl = $("#cd-hours");
+    const minsEl = $("#cd-mins");
+    const secsEl = $("#cd-secs");
+    const pad = (n) => String(n).padStart(2, "0");
+
+    let timer;
+    const render = () => {
+        const diff = target - Date.now();
+        if (diff <= 0) {
+            if (grid) grid.hidden = true;
+            if (live) live.hidden = false;
+            clearInterval(timer);
+            return;
+        }
+        const totalSecs = Math.floor(diff / 1000);
+        const days = Math.floor(totalSecs / 86400);
+        const hours = Math.floor((totalSecs % 86400) / 3600);
+        const mins = Math.floor((totalSecs % 3600) / 60);
+        const secs = totalSecs % 60;
+
+        daysEl.textContent = String(days);
+        hoursEl.textContent = pad(hours);
+        minsEl.textContent = pad(mins);
+        secsEl.textContent = pad(secs);
+    };
+
+    render();
+    timer = setInterval(render, 1000);
+}
+initCountdown();
+
+/* ---------- Medición de enlaces de contacto ---------- */
+$("#link-instagram")?.addEventListener("click", () => trackEvent("click_social", { channel: "instagram" }));
+$("#link-whatsapp")?.addEventListener("click", () => trackEvent("click_social", { channel: "whatsapp_footer" }));
+$("#btn-whatsapp")?.addEventListener("click", () => trackEvent("click_social", { channel: "whatsapp_success" }));
+$("#btn-launch-instagram")?.addEventListener("click", () => trackEvent("click_social", { channel: "instagram_launch" }));
+$("#btn-launch-2025")?.addEventListener("click", () => trackEvent("click_navigation", { target: "edition_2025" }));
