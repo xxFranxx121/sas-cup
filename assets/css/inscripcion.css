@@ -291,8 +291,9 @@ a {
     display: flex;
     flex-direction: column;
     align-items: center;
+    justify-content: flex-start;
     text-align: center;
-    padding: 14px 6px 12px;
+    padding: 16px 6px 14px;
     background: var(--glass);
     border-radius: var(--radius-sm);
     box-shadow: 0 0 0 1px var(--line) inset;
@@ -303,15 +304,21 @@ a {
 .stat__value {
     font-family: var(--font-display);
     font-weight: 900;
-    font-size: 1.7rem;
+    font-size: 1.65rem;
     line-height: 1;
+    white-space: nowrap;
     color: var(--cyan);
 }
 
 .stat__label {
     margin-top: 6px;
+    min-height: 2.4em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-size: 0.7rem;
     line-height: 1.2;
+    text-wrap: balance;
     color: var(--muted);
 }
 
@@ -389,24 +396,7 @@ a {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-    margin-bottom: 12px;
-}
-
-.cups-desc {
-    display: grid;
-    gap: 8px;
     margin-bottom: 18px;
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    background: rgba(255, 255, 255, 0.03);
-    box-shadow: 0 0 0 1px var(--line) inset;
-    font-size: 0.82rem;
-    line-height: 1.45;
-    color: var(--muted);
-}
-
-.cups-desc b {
-    font-weight: 700;
 }
 
 .cup {
@@ -427,8 +417,8 @@ a {
 
 .cup strong {
     font-family: var(--font-display);
-    font-weight: 900;
-    font-size: 1.15rem;
+    font-weight: 800;
+    font-size: 0.96rem;
 }
 
 .cup--gold {
@@ -524,6 +514,21 @@ a {
     border-top: 1px solid var(--line);
     font-size: 0.86rem;
     color: var(--silver);
+}
+
+.perks li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.perks li::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cyan);
+    flex-shrink: 0;
 }
 
 /* ---------- Formulario ---------- */
@@ -666,27 +671,29 @@ a {
 }
 
 .coming-box {
-    padding: 16px 18px;
-    border-radius: 14px;
-    background: rgba(255, 255, 255, 0.03);
-    box-shadow: 0 0 0 1px var(--line) inset;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--line);
 }
 
 .coming-box__head {
-    text-align: center;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 4px 12px;
     margin-bottom: 12px;
 }
 
 .coming-box__title {
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
+    font-family: var(--font-display);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
-    color: var(--cyan);
+    color: var(--silver);
 }
 
 .coming-box__sub {
-    margin-top: 3px;
     font-size: 0.74rem;
     color: var(--muted);
 }
@@ -877,7 +884,7 @@ a {
 
 @media (max-width: 520px) {
     .teams-compact {
-        padding: 14px 12px;
+        padding: 14px 0 0;
     }
 
     .fixture-row {
@@ -2128,9 +2135,10 @@ a {
     max-width: 780px;
     margin: 0 auto 16px;
     padding: 14px;
-    border-radius: 16px;
-    background: linear-gradient(135deg, rgba(245, 200, 106, 0.14), rgba(3, 8, 23, 0.78));
-    box-shadow: 0 0 0 1px rgba(245, 200, 106, 0.36) inset, 0 14px 30px -16px rgba(0, 0, 0, 0.75);
+    border-radius: 14px;
+    background: rgba(3, 8, 23, 0.6);
+    border-left: 3px solid var(--gold);
+    box-shadow: 0 0 0 1px var(--line) inset;
     display: grid;
     grid-template-columns: 270px 1fr;
     align-items: center;
@@ -2427,8 +2435,8 @@ a {
 
 .score-card {
     padding: 14px;
-    border-radius: 16px;
-    background: rgba(3, 8, 23, 0.74);
+    border-radius: 14px;
+    background: rgba(5, 11, 28, 0.76);
     box-shadow: 0 0 0 1px var(--line) inset;
     display: flex;
     flex-direction: column;
@@ -2437,11 +2445,11 @@ a {
 }
 
 .score-card--gold {
-    box-shadow: 0 0 0 1px rgba(245, 200, 106, 0.34) inset;
+    box-shadow: 0 0 0 1px rgba(245, 200, 106, 0.28) inset;
 }
 
 .score-card--silver {
-    box-shadow: 0 0 0 1px rgba(219, 228, 240, 0.32) inset;
+    box-shadow: 0 0 0 1px rgba(219, 228, 240, 0.24) inset;
 }
 
 .score-card__head {
@@ -2657,13 +2665,15 @@ a {
 }
 
 .cup-panel--gold {
-    background: linear-gradient(160deg, rgba(245, 200, 106, 0.1), rgba(3, 8, 23, 0.72));
-    box-shadow: 0 0 0 1px rgba(245, 200, 106, 0.34) inset;
+    background: rgba(3, 8, 23, 0.62);
+    border-top: 2px solid var(--gold);
+    box-shadow: 0 0 0 1px var(--line) inset;
 }
 
 .cup-panel--silver {
-    background: linear-gradient(160deg, rgba(219, 228, 240, 0.1), rgba(3, 8, 23, 0.72));
-    box-shadow: 0 0 0 1px rgba(219, 228, 240, 0.32) inset;
+    background: rgba(3, 8, 23, 0.62);
+    border-top: 2px solid var(--silver);
+    box-shadow: 0 0 0 1px var(--line) inset;
 }
 
 .cup-panel__head {

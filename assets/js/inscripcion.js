@@ -1066,7 +1066,7 @@ function initProde() {
             } else if (isFinal) {
                 const winId = parsePickWinner(p, teamA, teamB);
                 if (winId && TEAMS[winId]) {
-                    const champStr = `${key === "final" ? "🏆" : "🥈"} CAMPEÓN: ${TEAMS[winId].name.toUpperCase()}`;
+                    const champStr = `CAMPEÓN: ${TEAMS[winId].name.toUpperCase()}`;
                     ctx.textAlign = "right";
                     ctx.fillStyle = key === "final" ? "#ffe2a3" : "#dbe4f0";
                     ctx.font = '800 15px "Montserrat", system-ui, sans-serif';
@@ -1127,7 +1127,7 @@ function initProde() {
         ctx.textAlign = "right";
         ctx.fillStyle = "#dbe4f0";
         ctx.font = '700 23px "Inter", system-ui, sans-serif';
-        ctx.fillText("¿Me ganás? Armá tu prode gratis ⚽", W - 56, 1288);
+        ctx.fillText("¿Me ganás? Armá tu prode gratis", W - 56, 1288);
 
         return new Promise((resolve, reject) => {
             try {
@@ -1296,7 +1296,7 @@ function initProde() {
             if (s1Recover) s1Recover.hidden = true;
             if (s1Banner) {
                 s1Banner.hidden = false;
-                s1Banner.textContent = "🔒 Cuartos de final cerraron a las 17:45 hs. Revisá el Ranking para ver los pronósticos de todos.";
+                s1Banner.textContent = "Cuartos de final cerraron a las 17:45 hs. Revisá el Ranking para ver los pronósticos de todos.";
             }
             pillStage1.textContent = "Cerrada";
             pillStage1.className = "prode-pill prode-pill--closed";
@@ -1417,7 +1417,7 @@ function initProde() {
         s2GoldEl.appendChild(
             buildScoreCard({
                 matchKey: "final",
-                label: "🏆 Gran Final Copa Oro · Dom 21:00 hs",
+                label: "Gran Final Copa Oro · Dom 21:00 hs",
                 teamA: t.finOroA,
                 teamB: t.finOroB,
                 phA: "Ganador Semi 1 Oro",
@@ -1436,7 +1436,7 @@ function initProde() {
         s2SilverEl.appendChild(
             buildScoreCard({
                 matchKey: "finalPlata",
-                label: "🥈 Gran Final Copa Plata · Dom 21:00 hs",
+                label: "Gran Final Copa Plata · Dom 21:00 hs",
                 teamA: t.finPlataA,
                 teamB: t.finPlataB,
                 phA: "Ganador Semi 1 Plata",
@@ -1541,9 +1541,9 @@ function initProde() {
 
         if (rankingAuditNote) {
             if (serverState.stage1Open) {
-                rankingAuditNote.textContent = "🔒 Transparencia: los pronósticos de cada jugador se destapan apenas cierre cada instancia (17:45 hs).";
+                rankingAuditNote.textContent = "Transparencia: los pronósticos de cada jugador se destapan apenas cierre cada instancia (17:45 hs).";
             } else {
-                rankingAuditNote.textContent = "🔓 Auditoría abierta: tocá cualquier fila del ranking para ver exactamente qué resultados cargó y la hora de envío.";
+                rankingAuditNote.textContent = "Auditoría abierta: tocá cualquier fila del ranking para ver qué resultados cargó cada jugador.";
             }
         }
 
