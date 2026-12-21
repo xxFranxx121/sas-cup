@@ -509,7 +509,6 @@ function initProde() {
     const pillStage1 = $("#pill-stage1");
     const pillStage2 = $("#pill-stage2");
     const pillRanking = $("#pill-ranking");
-    const previewNote = $("#prode-preview-note");
 
     const s1Banner = $("#s1-banner");
     const s1Recover = $("#s1-recover");
@@ -2073,7 +2072,6 @@ function initProde() {
 
     /* ---------- Carga de estado desde el servidor ---------- */
     const renderAll = () => {
-        if (previewNote) previewNote.hidden = Boolean(serverState.prode);
         renderFixtureStats();
         renderStage1();
         renderStage2();
