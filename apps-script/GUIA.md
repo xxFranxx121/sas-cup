@@ -38,7 +38,11 @@ Listo. Hacé una inscripción de prueba y revisá que aparezca en la planilla.
 
 ---
 
-### Durante el torneo
+### Durante el torneo (Prode oficial en 2 etapas)
 
-- En la columna **Estado seña** de la planilla podés marcar *Pendiente / Verificada / Rechazada*.
-- Si cambiás algo en `Code.gs`, tenés que volver a publicar: **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva → Implementar**. Así la URL no cambia.
+- Si actualizaste [`Code.gs`](Code.gs), recordá volver a publicar: **Implementar → Gestionar implementaciones → ✏️ → Versión: Nueva versión → Implementar** (la URL no cambia).
+- Opcionalmente ejecutá **`setup`** una vez desde el editor para crear al instante las 3 pestañas nuevas en tu planilla:
+  1. **`Resultados`**: cargá ahí `Goles A`, `Goles B`, `Penales` *(solo si empataron, eligiendo `Equipo A` o `Equipo B`)* y cambiá **`Estado`** a `Finalizado` a medida que terminen los partidos.
+  2. **`Prode_Etapa1`** y **`Prode_Etapa2`**: guardan cada pronóstico identificado por `@instagram` (completo para que puedas contactar al ganador; en la web se muestra parcialmente oculto) + `PinHash` (PIN de 4 dígitos cifrado para permitir ediciones solo hasta las **17:45 hs**).
+- Apenas marques los **4 Cuartos (`qf1` a `qf4`)** como `Finalizado` en **`Resultados`**, la web habilita automáticamente la **Etapa 2 (Semis y Finales de Oro y Plata)** con los cruces reales y calcula el ranking en vivo (se actualiza cada ~45 segundos).
+- **Si alguien olvida su PIN** y te escribe por DM a `@sascupoficial`: entrá a `Prode_Etapa1` (y/o `Prode_Etapa2`), buscá su fila y **borrá el contenido de la celda `PinHash` (columna E)** para dejarla vacía. Con eso el jugador podrá volver a enviar el formulario eligiendo un PIN nuevo sin perder su lugar ni duplicar fila.
