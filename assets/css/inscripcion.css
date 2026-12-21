@@ -672,14 +672,23 @@ a {
     box-shadow: 0 0 0 1px var(--line) inset;
 }
 
+.coming-box__head {
+    text-align: center;
+    margin-bottom: 12px;
+}
+
 .coming-box__title {
     font-size: 0.74rem;
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
     color: var(--cyan);
-    margin-bottom: 12px;
-    text-align: center;
+}
+
+.coming-box__sub {
+    margin-top: 3px;
+    font-size: 0.74rem;
+    color: var(--muted);
 }
 
 .fixture-list {
@@ -692,12 +701,113 @@ a {
     display: grid;
     grid-template-columns: 76px minmax(0, 1fr) auto minmax(0, 1fr);
     align-items: center;
-    gap: 10px;
+    gap: 8px 10px;
     padding: 10px 12px;
     border-radius: 12px;
     background: rgba(3, 8, 23, 0.58);
     box-shadow: 0 0 0 1px var(--line) inset;
     transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.fixture-consensus {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(140, 180, 255, 0.1);
+}
+
+.fixture-consensus__bar {
+    display: flex;
+    width: 100%;
+    height: 16px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.06);
+    box-shadow: 0 0 0 1px rgba(140, 180, 255, 0.16) inset;
+}
+
+.fixture-consensus__seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.64rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: width 0.45s cubic-bezier(.2, .8, .2, 1);
+}
+
+.fixture-consensus__seg--a {
+    color: #ffffff;
+    background: linear-gradient(90deg, #1d6bff, #0ea5e9);
+}
+
+.fixture-consensus__seg--draw {
+    color: #dbe4f0;
+    background: rgba(255, 255, 255, 0.14);
+}
+
+.fixture-consensus__seg--b {
+    color: #211500;
+    background: linear-gradient(90deg, #d99b26, #f5c86a);
+}
+
+.fixture-consensus__meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+}
+
+.fixture-consensus__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+}
+
+.fixture-consensus__dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.fixture-consensus__dot::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.fixture-consensus__dot--a::before {
+    background: #2b86ff;
+}
+
+.fixture-consensus__dot--draw::before {
+    background: #7a8ba8;
+}
+
+.fixture-consensus__dot--b::before {
+    background: var(--gold);
+}
+
+.fixture-consensus__total {
+    font-weight: 700;
+    color: var(--silver);
+    white-space: nowrap;
+}
+
+.fixture-consensus__empty {
+    font-size: 0.68rem;
+    color: var(--faint);
+    text-align: center;
 }
 
 .fixture-row:hover {
@@ -1302,32 +1412,23 @@ a {
     border-radius: 14px;
     font-family: var(--font-display);
     font-weight: 800;
-    font-size: 1.05rem;
-    letter-spacing: 0.02em;
-    color: #fff;
-    background: var(--grad);
-    background-size: 160% 100%;
-    box-shadow: 0 14px 34px -10px rgba(29, 107, 255, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.15) inset;
+    font-size: 1.02rem;
+    letter-spacing: 0.01em;
+    color: var(--text);
+    background: linear-gradient(135deg, #163d9c 0%, #1d5fd6 100%);
+    box-shadow: 0 10px 24px -12px rgba(29, 95, 214, 0.55), 0 0 0 1px rgba(140, 180, 255, 0.32) inset;
     cursor: pointer;
     overflow: hidden;
-    transition: background-position 0.4s ease, transform 0.15s ease, box-shadow 0.3s ease;
+    transition: background 0.25s ease, transform 0.15s ease, box-shadow 0.25s ease;
 }
 
 .btn-submit::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -60%;
-    width: 40%;
-    height: 100%;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
-    transform: skewX(-20deg);
-    animation: shine 3.5s ease-in-out infinite;
+    display: none;
 }
 
 .btn-submit:hover {
-    background-position: 100% 0;
-    box-shadow: 0 18px 40px -10px rgba(34, 211, 238, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.2) inset;
+    background: linear-gradient(135deg, #1b4ab8 0%, #246ee8 100%);
+    box-shadow: 0 12px 28px -10px rgba(34, 140, 255, 0.45), 0 0 0 1px rgba(140, 180, 255, 0.48) inset;
 }
 
 .btn-submit:active {

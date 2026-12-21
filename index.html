@@ -26,7 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=27">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=30">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
@@ -287,9 +287,12 @@
                 </div>
 
                 <div class="coming-box teams-compact">
-                    <p class="coming-box__title">Cuartos de final · Sábado 26/12</p>
+                    <div class="coming-box__head">
+                        <p class="coming-box__title">Cuartos de final · Sábado 26/12</p>
+                        <p class="coming-box__sub" id="fixture-consensus-sub">Pronósticos previos de la gente según el Prode</p>
+                    </div>
                     <ul class="fixture-list">
-                        <li class="fixture-row">
+                        <li class="fixture-row" data-fixture-match="qf3">
                             <span class="fixture-row__time">18:00 hs</span>
                             <span class="fixture-team fixture-team--left">
                                 <span class="fixture-team__name">Falta Envido FC</span>
@@ -302,8 +305,9 @@
                                     alt="El Clan SDE" width="389" height="420">
                                 <span class="fixture-team__name">El Clan SDE</span>
                             </span>
+                            <div class="fixture-consensus" data-fixture-stats="qf3"></div>
                         </li>
-                        <li class="fixture-row">
+                        <li class="fixture-row" data-fixture-match="qf4">
                             <span class="fixture-row__time">18:50 hs</span>
                             <span class="fixture-team fixture-team--left">
                                 <span class="fixture-team__name">La Roma FC</span>
@@ -316,8 +320,9 @@
                                     width="374" height="420">
                                 <span class="fixture-team__name">CACN</span>
                             </span>
+                            <div class="fixture-consensus" data-fixture-stats="qf4"></div>
                         </li>
-                        <li class="fixture-row">
+                        <li class="fixture-row" data-fixture-match="qf2">
                             <span class="fixture-row__time">19:40 hs</span>
                             <span class="fixture-team fixture-team--left">
                                 <span class="fixture-team__name">Semanal Chañar</span>
@@ -330,8 +335,9 @@
                                     alt="Philadelphia F.C." width="343" height="420">
                                 <span class="fixture-team__name">Philadelphia F.C.</span>
                             </span>
+                            <div class="fixture-consensus" data-fixture-stats="qf2"></div>
                         </li>
-                        <li class="fixture-row">
+                        <li class="fixture-row" data-fixture-match="qf1">
                             <span class="fixture-row__time">20:30 hs</span>
                             <span class="fixture-team fixture-team--left">
                                 <span class="fixture-team__name">Hermas FC</span>
@@ -344,6 +350,7 @@
                                     width="299" height="420">
                                 <span class="fixture-team__name">Atlas FC</span>
                             </span>
+                            <div class="fixture-consensus" data-fixture-stats="qf1"></div>
                         </li>
                     </ul>
                 </div>
@@ -700,7 +707,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js?v=12"></script>
+    <script src="assets/js/inscripcion.js?v=13"></script>
 </body>
 
 </html>

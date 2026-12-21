@@ -143,8 +143,11 @@ function setup() {
   }
 
   getOrCreateResultsSheet_(ss);
-  getOrCreateProdeSheet_(ss, STAGE1_SHEET_NAME, STAGE1_HEADERS);
-  getOrCreateProdeSheet_(ss, STAGE2_SHEET_NAME, STAGE2_HEADERS);
+  const s1Sheet = getOrCreateProdeSheet_(ss, STAGE1_SHEET_NAME, STAGE1_HEADERS);
+  const s2Sheet = getOrCreateProdeSheet_(ss, STAGE2_SHEET_NAME, STAGE2_HEADERS);
+  repairDateFormattedPicks_(s1Sheet, STAGE1_HEADERS.length, 6);
+  repairDateFormattedPicks_(s2Sheet, STAGE2_HEADERS.length, 6);
+  invalidateProdeCache_();
 
   let folderId = props.getProperty("FOLDER_ID");
   if (!folderId) {
@@ -305,10 +308,44 @@ function getOrCreateProdeSheet_(ss, name, headers) {
       .setFontColor("#ffffff");
     sheet.setFrozenRows(1);
     sheet.setColumnWidths(1, headers.length, 145);
+    sheet.getRange(2, 6, 999, headers.length - 5).setNumberFormat("@");
   } else if (sheet.getLastRow() <= 1) {
     sheet.getRange(1, 1, 1, headers.length).setValues([headers]).setFontWeight("bold");
+    sheet.getRange(2, 6, 999, headers.length - 5).setNumberFormat("@");
   }
   return sheet;
+}
+
+/** Convierte celdas que Sheets haya interpretado como fecha (ej: 4-2 -> 4 de feb) a texto plano. */
+function repairDateFormattedPicks_(sheet, totalCols, pickStartCol) {
+  if (!sheet) return;
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return;
+  const pickColsCount = totalCols - pickStartCol + 1;
+  const range = sheet.getRange(2, pickStartCol, lastRow - 1, pickColsCount);
+  const vals = range.getValues();
+  const disps = range.getDisplayValues();
+  let hasDates = false;
+  const nextVals = vals.map((row, ri) =>
+    row.map((cell, ci) => {
+      const disp = String(disps[ri][ci] || "").trim();
+      if (cell instanceof Date) {
+        hasDates = true;
+        return disp;
+      }
+      return cell === null || cell === undefined ? "" : String(cell);
+    })
+  );
+  range.setNumberFormat("@");
+  if (hasDates) {
+    range.setValues(nextVals);
+  }
+}
+
+function writeProdeRow_(sheet, rowNumber, rowValues, pickStartCol) {
+  const pickColsCount = rowValues.length - pickStartCol + 1;
+  sheet.getRange(rowNumber, pickStartCol, 1, pickColsCount).setNumberFormat("@");
+  sheet.getRange(rowNumber, 1, 1, rowValues.length).setValues([rowValues]);
 }
 
 /* ---------- Validación y parseo de marcadores ---------- */
@@ -463,10 +500,12 @@ function normalizeNameKey_(raw) {
 function findPlayerRowByInstagram_(sheet, igKey) {
   const lastRow = sheet.getLastRow();
   if (lastRow < 2) return null;
-  const values = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn()).getValues();
+  const range = sheet.getRange(2, 1, lastRow - 1, sheet.getLastColumn());
+  const values = range.getValues();
+  const displayValues = range.getDisplayValues();
   for (let i = 0; i < values.length; i++) {
     if (String(values[i][2]).trim().toLowerCase() === igKey) {
-      return { rowNumber: i + 2, row: values[i] };
+      return { rowNumber: i + 2, row: values[i], displayRow: displayValues[i] };
     }
   }
   return null;
@@ -520,27 +559,28 @@ function handleProdeLookup_(body) {
   }
 
   let picks = {};
+  const dRow = existing.displayRow || existing.row;
   if (stage === 1) {
     picks = {
-      qf1: deserializePick_(existing.row[5], BRACKET_PAIRS.qf1[0], BRACKET_PAIRS.qf1[1]),
-      qf2: deserializePick_(existing.row[6], BRACKET_PAIRS.qf2[0], BRACKET_PAIRS.qf2[1]),
-      qf3: deserializePick_(existing.row[7], BRACKET_PAIRS.qf3[0], BRACKET_PAIRS.qf3[1]),
-      qf4: deserializePick_(existing.row[8], BRACKET_PAIRS.qf4[0], BRACKET_PAIRS.qf4[1]),
+      qf1: deserializePick_(dRow[5], BRACKET_PAIRS.qf1[0], BRACKET_PAIRS.qf1[1]),
+      qf2: deserializePick_(dRow[6], BRACKET_PAIRS.qf2[0], BRACKET_PAIRS.qf2[1]),
+      qf3: deserializePick_(dRow[7], BRACKET_PAIRS.qf3[0], BRACKET_PAIRS.qf3[1]),
+      qf4: deserializePick_(dRow[8], BRACKET_PAIRS.qf4[0], BRACKET_PAIRS.qf4[1]),
     };
   } else {
     const official = readOfficialResults_(ss);
     const m = official.matches;
-    const sf1 = deserializePick_(existing.row[5], m.sf1.teamA, m.sf1.teamB);
-    const sf2 = deserializePick_(existing.row[6], m.sf2.teamA, m.sf2.teamB);
-    const sp1 = deserializePick_(existing.row[8], m.sp1.teamA, m.sp1.teamB);
-    const sp2 = deserializePick_(existing.row[9], m.sp2.teamA, m.sp2.teamB);
+    const sf1 = deserializePick_(dRow[5], m.sf1.teamA, m.sf1.teamB);
+    const sf2 = deserializePick_(dRow[6], m.sf2.teamA, m.sf2.teamB);
+    const sp1 = deserializePick_(dRow[8], m.sp1.teamA, m.sp1.teamB);
+    const sp2 = deserializePick_(dRow[9], m.sp2.teamA, m.sp2.teamB);
     picks = {
       sf1,
       sf2,
-      final: sf1 && sf2 ? deserializePick_(existing.row[7], sf1.winner, sf2.winner) : null,
+      final: sf1 && sf2 ? deserializePick_(dRow[7], sf1.winner, sf2.winner) : null,
       sp1,
       sp2,
-      finalPlata: sp1 && sp2 ? deserializePick_(existing.row[10], sp1.winner, sp2.winner) : null,
+      finalPlata: sp1 && sp2 ? deserializePick_(dRow[10], sp1.winner, sp2.winner) : null,
     };
   }
 
@@ -608,7 +648,7 @@ function handleProdeStage1_(body, lock) {
     }
     code = clean(existing.row[0], 20);
     updated = true;
-    sheet.getRange(existing.rowNumber, 1, 1, STAGE1_HEADERS.length).setValues([[
+    writeProdeRow_(sheet, existing.rowNumber, [
       code,
       now,
       igKey,
@@ -618,11 +658,11 @@ function handleProdeStage1_(body, lock) {
       serializePick_(qf2),
       serializePick_(qf3),
       serializePick_(qf4),
-    ]]);
+    ], 6);
   } else {
     const nextNum = Math.max(1, sheet.getLastRow());
     code = "P1-" + String(nextNum).padStart(3, "0");
-    sheet.appendRow([
+    writeProdeRow_(sheet, sheet.getLastRow() + 1, [
       code,
       now,
       igKey,
@@ -632,7 +672,7 @@ function handleProdeStage1_(body, lock) {
       serializePick_(qf2),
       serializePick_(qf3),
       serializePick_(qf4),
-    ]);
+    ], 6);
   }
   SpreadsheetApp.flush();
   invalidateProdeCache_();
@@ -727,7 +767,7 @@ function handleProdeStage2_(body, lock) {
   if (existingS2) {
     code = clean(existingS2.row[0], 20);
     updated = true;
-    s2Sheet.getRange(existingS2.rowNumber, 1, 1, STAGE2_HEADERS.length).setValues([[
+    writeProdeRow_(s2Sheet, existingS2.rowNumber, [
       code,
       now,
       igKey,
@@ -739,11 +779,11 @@ function handleProdeStage2_(body, lock) {
       serializePick_(sp1),
       serializePick_(sp2),
       serializePick_(finalPlata),
-    ]]);
+    ], 6);
   } else {
     const nextNum = Math.max(1, s2Sheet.getLastRow());
     code = "P2-" + String(nextNum).padStart(3, "0");
-    s2Sheet.appendRow([
+    writeProdeRow_(s2Sheet, s2Sheet.getLastRow() + 1, [
       code,
       now,
       igKey,
@@ -755,7 +795,7 @@ function handleProdeStage2_(body, lock) {
       serializePick_(sp1),
       serializePick_(sp2),
       serializePick_(finalPlata),
-    ]);
+    ], 6);
   }
   if (existingS1 && !storedS1Hash) {
     s1Sheet.getRange(existingS1.rowNumber, 5).setValue(pinHash);
@@ -884,36 +924,42 @@ function getProdeState_() {
     return players[igKey];
   };
 
-  const s1Rows = s1Sheet.getLastRow() >= 2 ? s1Sheet.getRange(2, 1, s1Sheet.getLastRow() - 1, STAGE1_HEADERS.length).getValues() : [];
+  const s1Range = s1Sheet.getLastRow() >= 2 ? s1Sheet.getRange(2, 1, s1Sheet.getLastRow() - 1, STAGE1_HEADERS.length) : null;
+  const s1Rows = s1Range ? s1Range.getValues() : [];
+  const s1Disps = s1Range ? s1Range.getDisplayValues() : [];
   for (let i = 0; i < s1Rows.length; i++) {
     const r = s1Rows[i];
+    const dr = s1Disps[i] || r;
     const igKey = normalizeInstagramKey_(r[2]);
     if (!igKey) continue;
     const pl = ensurePlayer(igKey, clean(r[3], 40), r[1]);
     pl.hasStage1 = true;
     pl.code1 = clean(r[0], 20);
     pl.s1 = {
-      qf1: deserializePick_(r[5], BRACKET_PAIRS.qf1[0], BRACKET_PAIRS.qf1[1]),
-      qf2: deserializePick_(r[6], BRACKET_PAIRS.qf2[0], BRACKET_PAIRS.qf2[1]),
-      qf3: deserializePick_(r[7], BRACKET_PAIRS.qf3[0], BRACKET_PAIRS.qf3[1]),
-      qf4: deserializePick_(r[8], BRACKET_PAIRS.qf4[0], BRACKET_PAIRS.qf4[1]),
+      qf1: deserializePick_(dr[5], BRACKET_PAIRS.qf1[0], BRACKET_PAIRS.qf1[1]),
+      qf2: deserializePick_(dr[6], BRACKET_PAIRS.qf2[0], BRACKET_PAIRS.qf2[1]),
+      qf3: deserializePick_(dr[7], BRACKET_PAIRS.qf3[0], BRACKET_PAIRS.qf3[1]),
+      qf4: deserializePick_(dr[8], BRACKET_PAIRS.qf4[0], BRACKET_PAIRS.qf4[1]),
     };
   }
 
-  const s2Rows = s2Sheet.getLastRow() >= 2 ? s2Sheet.getRange(2, 1, s2Sheet.getLastRow() - 1, STAGE2_HEADERS.length).getValues() : [];
+  const s2Range = s2Sheet.getLastRow() >= 2 ? s2Sheet.getRange(2, 1, s2Sheet.getLastRow() - 1, STAGE2_HEADERS.length) : null;
+  const s2Rows = s2Range ? s2Range.getValues() : [];
+  const s2Disps = s2Range ? s2Range.getDisplayValues() : [];
   for (let i = 0; i < s2Rows.length; i++) {
     const r = s2Rows[i];
+    const dr = s2Disps[i] || r;
     const igKey = normalizeInstagramKey_(r[2]);
     if (!igKey) continue;
     const pl = ensurePlayer(igKey, clean(r[3], 40), r[1]);
     pl.hasStage2 = true;
     pl.code2 = clean(r[0], 20);
-    const sf1 = deserializePick_(r[5], m.sf1.teamA, m.sf1.teamB);
-    const sf2 = deserializePick_(r[6], m.sf2.teamA, m.sf2.teamB);
-    const sp1 = deserializePick_(r[8], m.sp1.teamA, m.sp1.teamB);
-    const sp2 = deserializePick_(r[9], m.sp2.teamA, m.sp2.teamB);
-    const finalOro = sf1 && sf2 ? deserializePick_(r[7], sf1.winner, sf2.winner) : null;
-    const finalPlata = sp1 && sp2 ? deserializePick_(r[10], sp1.winner, sp2.winner) : null;
+    const sf1 = deserializePick_(dr[5], m.sf1.teamA, m.sf1.teamB);
+    const sf2 = deserializePick_(dr[6], m.sf2.teamA, m.sf2.teamB);
+    const sp1 = deserializePick_(dr[8], m.sp1.teamA, m.sp1.teamB);
+    const sp2 = deserializePick_(dr[9], m.sp2.teamA, m.sp2.teamB);
+    const finalOro = sf1 && sf2 ? deserializePick_(dr[7], sf1.winner, sf2.winner) : null;
+    const finalPlata = sp1 && sp2 ? deserializePick_(dr[10], sp1.winner, sp2.winner) : null;
     pl.s2 = { sf1, sf2, final: finalOro, sp1, sp2, finalPlata };
   }
 
@@ -981,6 +1027,30 @@ function getProdeState_() {
     return String(a.name || "").localeCompare(String(b.name || ""));
   });
 
+  const matchStats = {};
+  const initStat = (k) => {
+    if (!matchStats[k]) matchStats[k] = { a: 0, draw: 0, b: 0, total: 0 };
+    return matchStats[k];
+  };
+  const tallyStat = (k, pick) => {
+    if (!pick) return;
+    const st = initStat(k);
+    if (pick.a > pick.b) st.a++;
+    else if (pick.b > pick.a) st.b++;
+    else st.draw++;
+    st.total++;
+  };
+
+  Object.keys(players).forEach((igKey) => {
+    const pl = players[igKey];
+    if (pl.s1) {
+      ["qf1", "qf2", "qf3", "qf4"].forEach((k) => tallyStat(k, pl.s1[k]));
+    }
+    if (pl.s2) {
+      ["sf1", "sf2", "sp1", "sp2"].forEach((k) => tallyStat(k, pl.s2[k]));
+    }
+  });
+
   const payload = {
     ok: true,
     prode: true,
@@ -992,6 +1062,7 @@ function getProdeState_() {
     stage2Closed: stage2Closed,
     allQFsFinished: official.allQFsFinished,
     results: m,
+    matchStats: matchStats,
     totalPlayers: leaderboard.length,
     leaderboard: leaderboard,
   };

@@ -1963,9 +1963,118 @@ function initProde() {
         }
     });
 
+    /* ---------- Tendencia previa en Fixture (estilo Promiedos) ---------- */
+    const roundToHundred = (counts) => {
+        const total = counts.reduce((s, n) => s + n, 0);
+        if (!total) return counts.map(() => 0);
+        const raw = counts.map((n) => (n / total) * 100);
+        const floored = raw.map((v) => Math.floor(v));
+        let rem = 100 - floored.reduce((s, v) => s + v, 0);
+        const order = raw
+            .map((v, idx) => ({ idx, frac: v - floored[idx] }))
+            .sort((x, y) => y.frac - x.frac);
+        for (let i = 0; i < order.length && rem > 0; i++, rem--) {
+            floored[order[i].idx]++;
+        }
+        return floored;
+    };
+
+    const getMatchStatsMap = () => {
+        if (serverState.matchStats && typeof serverState.matchStats === "object") {
+            return serverState.matchStats;
+        }
+        // Fallback si el servidor aún no devuelve matchStats: usa pronósticos propios locales si existen
+        const map = {};
+        if (local.stage1 && local.stage1.picks) {
+            QF_MATCHES.forEach((m) => {
+                const p = local.stage1.picks[m.key];
+                if (!p) return;
+                const a = Number(p.a);
+                const b = Number(p.b);
+                map[m.key] = {
+                    a: a > b ? 1 : 0,
+                    draw: a === b ? 1 : 0,
+                    b: b > a ? 1 : 0,
+                    total: 1,
+                };
+            });
+        }
+        return map;
+    };
+
+    const renderFixtureStats = () => {
+        const statsMap = getMatchStatsMap();
+        const subEl = $("#fixture-consensus-sub");
+        let maxVotes = 0;
+
+        QF_MATCHES.forEach((m) => {
+            const box = $(`[data-fixture-stats="${m.key}"]`);
+            if (!box) return;
+            box.replaceChildren();
+
+            const st = statsMap[m.key] || { a: 0, draw: 0, b: 0, total: 0 };
+            const total = Number(st.total) || 0;
+            if (total > maxVotes) maxVotes = total;
+
+            if (!total) {
+                const empty = document.createElement("p");
+                empty.className = "fixture-consensus__empty";
+                empty.textContent = "Todavía sin votos · Completá el Prode abajo para sumar tu pronóstico";
+                box.appendChild(empty);
+                return;
+            }
+
+            const [pA, pD, pB] = roundToHundred([st.a || 0, st.draw || 0, st.b || 0]);
+            const bar = document.createElement("div");
+            bar.className = "fixture-consensus__bar";
+
+            const addSeg = (pct, cls, label) => {
+                if (pct <= 0) return;
+                const seg = document.createElement("span");
+                seg.className = `fixture-consensus__seg ${cls}`;
+                seg.style.width = `${pct}%`;
+                seg.title = `${label}: ${pct}%`;
+                if (pct >= 12) seg.textContent = `${pct}%`;
+                bar.appendChild(seg);
+            };
+            addSeg(pA, "fixture-consensus__seg--a", TEAMS[m.a]?.name || "Local");
+            addSeg(pD, "fixture-consensus__seg--draw", "Empate");
+            addSeg(pB, "fixture-consensus__seg--b", TEAMS[m.b]?.name || "Visitante");
+
+            const meta = document.createElement("div");
+            meta.className = "fixture-consensus__meta";
+
+            const legend = document.createElement("div");
+            legend.className = "fixture-consensus__legend";
+            const addLeg = (cls, txt) => {
+                const sp = document.createElement("span");
+                sp.className = `fixture-consensus__dot ${cls}`;
+                sp.textContent = txt;
+                legend.appendChild(sp);
+            };
+            addLeg("fixture-consensus__dot--a", `${TEAMS[m.a]?.name || "A"} ${pA}%`);
+            if (pD > 0) addLeg("fixture-consensus__dot--draw", `Empate ${pD}%`);
+            addLeg("fixture-consensus__dot--b", `${TEAMS[m.b]?.name || "B"} ${pB}%`);
+
+            const tot = document.createElement("span");
+            tot.className = "fixture-consensus__total";
+            tot.textContent = `${total} ${total === 1 ? "voto" : "votos"}`;
+
+            meta.append(legend, tot);
+            box.append(bar, meta);
+        });
+
+        if (subEl) {
+            subEl.textContent = maxVotes > 0
+                ? `Pronósticos previos al partido · Total de votos: ${maxVotes}`
+                : "Pronósticos previos al partido según el Prode";
+        }
+    };
+
     /* ---------- Carga de estado desde el servidor ---------- */
     const renderAll = () => {
         if (previewNote) previewNote.hidden = Boolean(serverState.prode);
+        renderFixtureStats();
         renderStage1();
         renderStage2();
         renderRanking();
