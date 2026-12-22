@@ -508,7 +508,6 @@ function initProde() {
     };
     const pillStage1 = $("#pill-stage1");
     const pillStage2 = $("#pill-stage2");
-    const pillRanking = $("#pill-ranking");
 
     const s1Banner = $("#s1-banner");
     const s1Recover = $("#s1-recover");
@@ -994,7 +993,7 @@ function initProde() {
         const prefixW = ctx.measureText(prefixText).width;
         ctx.fillText(prefixText, pillX + 26, pillY + 37);
 
-        const codeText = String(receipt.code || "SAS CUP");
+        const codeText = "CONFIRMADO";
         ctx.font = '800 22px ui-monospace, SFMono-Regular, Menlo, monospace';
         const codeW = Math.max(136, ctx.measureText(codeText).width + 38);
         const codeX = pillX + pillW - codeW - 18;
@@ -1199,7 +1198,7 @@ function initProde() {
             : `¡${stageLabel} enviados!`;
         const code = document.createElement("span");
         code.className = "prode-receipt__code";
-        code.textContent = receipt.code;
+        code.textContent = "Confirmado ✓";
         top.append(title, code);
 
         const meta = document.createElement("p");
@@ -1237,7 +1236,7 @@ function initProde() {
         const shareBtn = document.createElement("button");
         shareBtn.type = "button";
         shareBtn.className = "prode-receipt__share";
-        shareBtn.textContent = "Compartir foto";
+        shareBtn.textContent = "Compartir mi Prode";
         shareBtn.addEventListener("click", () => shareProdeCard(receipt, matchDefs, shareBtn));
         btns.appendChild(shareBtn);
 
@@ -1524,9 +1523,7 @@ function initProde() {
         if (!serverState.prode && (local.stage1 || local.stage2)) {
             const pInfo = local.player || {};
             list.push({
-                code: local.stage1?.code || local.stage2?.code || "LOCAL",
                 name: pInfo.name || "Tu pronóstico",
-                instagramMasked: maskIg(pInfo.instagram || ""),
                 points: 0,
                 exacts: 0,
                 hasStage1: Boolean(local.stage1),
@@ -1537,23 +1534,17 @@ function initProde() {
             });
         }
 
-        if (pillRanking) pillRanking.textContent = String(list.length);
-
         if (rankingAuditNote) {
             if (serverState.stage1Open) {
-                rankingAuditNote.textContent = "Transparencia: los pronósticos de cada jugador se destapan apenas cierre cada instancia (17:45 hs).";
+                rankingAuditNote.textContent = "Los resultados que eligió cada uno se destapan recién cuando cierre cada instancia";
             } else {
-                rankingAuditNote.textContent = "Auditoría abierta: tocá cualquier fila del ranking para ver qué resultados cargó cada jugador.";
+                rankingAuditNote.textContent = "Tocá cualquier participante para ver qué resultados cargó.";
             }
         }
 
         const q = (rankingSearch?.value || "").trim().toLowerCase();
         const filtered = q
-            ? list.filter((pl) =>
-                (pl.name || "").toLowerCase().includes(q) ||
-                (pl.instagramMasked || "").toLowerCase().includes(q) ||
-                (pl.code || "").toLowerCase().includes(q)
-            )
+            ? list.filter((pl) => (pl.name || "").toLowerCase().includes(q))
             : list;
 
         rankingList.replaceChildren();
@@ -1585,13 +1576,6 @@ function initProde() {
             pName.textContent = pl.name;
             top.appendChild(pName);
 
-            if (pl.instagramMasked) {
-                const ig = document.createElement("span");
-                ig.className = "rank-player__ig";
-                ig.textContent = pl.instagramMasked;
-                top.appendChild(ig);
-            }
-
             const sub = document.createElement("div");
             sub.className = "rank-player__sub";
             if (pl.hasStage1) {
@@ -1606,9 +1590,6 @@ function initProde() {
                 t2.textContent = "Semis + Finales";
                 sub.appendChild(t2);
             }
-            const metaTxt = document.createElement("span");
-            metaTxt.textContent = pl.code;
-            sub.appendChild(metaTxt);
             playerCol.append(top, sub);
 
             const scoreCol = document.createElement("div");
@@ -1631,7 +1612,7 @@ function initProde() {
 
                 const meta = document.createElement("p");
                 meta.className = "rank-audit__meta";
-                meta.textContent = `Enviado: ${fmtDate(pl.submittedAt)} · Códigos: ${[pl.code1, pl.code2].filter(Boolean).join(" / ")}`;
+                meta.textContent = `Enviado: ${fmtDate(pl.submittedAt)}`;
 
                 const grid = document.createElement("div");
                 grid.className = "rank-audit__grid";
@@ -1791,7 +1772,7 @@ function initProde() {
         if (name.length < 2 || !isValidIg(ig) || !isValidPin(pin)) return;
 
         if (local.player?.instagram && local.player.instagram !== "@" + ig) {
-            setError("p1-instagram", `Este navegador ya jugó con ${maskIg(local.player.instagram)}. Solo se permite 1 jugada por persona.`);
+            setError("p1-instagram", "Este navegador ya registró una jugada. Solo se permite 1 participación por persona.");
             return;
         }
 
@@ -1884,7 +1865,7 @@ function initProde() {
         if (!isValidIg(ig) || !isValidPin(pin)) return;
 
         if (local.player?.instagram && local.player.instagram !== "@" + ig) {
-            setError("p2-instagram", `Este navegador ya jugó con ${maskIg(local.player.instagram)}. Usá el mismo @Instagram.`);
+            setError("p2-instagram", "Este navegador ya registró una jugada. Usá el mismo @Instagram con el que te anotaste.");
             return;
         }
 
@@ -2004,26 +1985,26 @@ function initProde() {
     const renderFixtureStats = () => {
         const statsMap = getMatchStatsMap();
         const subEl = $("#fixture-consensus-sub");
-        let maxVotes = 0;
 
         QF_MATCHES.forEach((m) => {
             const box = $(`[data-fixture-stats="${m.key}"]`);
             if (!box) return;
             box.replaceChildren();
 
-            const st = statsMap[m.key] || { a: 0, draw: 0, b: 0, total: 0 };
-            const total = Number(st.total) || 0;
-            if (total > maxVotes) maxVotes = total;
+            const st = statsMap[m.key] || {};
+            const hasVotes = typeof st.hasVotes === "boolean" ? st.hasVotes : Number(st.total) > 0;
 
-            if (!total) {
+            if (!hasVotes) {
                 const empty = document.createElement("p");
                 empty.className = "fixture-consensus__empty";
-                empty.textContent = "Todavía sin votos · Completá el Prode abajo para sumar tu pronóstico";
+                empty.textContent = "Todavía sin pronósticos · Completá el Prode abajo para sumar el tuyo";
                 box.appendChild(empty);
                 return;
             }
 
-            const [pA, pD, pB] = roundToHundred([st.a || 0, st.draw || 0, st.b || 0]);
+            const [pA, pD, pB] = typeof st.hasVotes === "boolean"
+                ? [Number(st.a) || 0, Number(st.draw) || 0, Number(st.b) || 0]
+                : roundToHundred([st.a || 0, st.draw || 0, st.b || 0]);
             const bar = document.createElement("div");
             bar.className = "fixture-consensus__bar";
 
@@ -2033,40 +2014,18 @@ function initProde() {
                 seg.className = `fixture-consensus__seg ${cls}`;
                 seg.style.width = `${pct}%`;
                 seg.title = `${label}: ${pct}%`;
-                if (pct >= 12) seg.textContent = `${pct}%`;
+                seg.textContent = `${pct}%`;
                 bar.appendChild(seg);
             };
             addSeg(pA, "fixture-consensus__seg--a", TEAMS[m.a]?.name || "Local");
             addSeg(pD, "fixture-consensus__seg--draw", "Empate");
             addSeg(pB, "fixture-consensus__seg--b", TEAMS[m.b]?.name || "Visitante");
 
-            const meta = document.createElement("div");
-            meta.className = "fixture-consensus__meta";
-
-            const legend = document.createElement("div");
-            legend.className = "fixture-consensus__legend";
-            const addLeg = (cls, txt) => {
-                const sp = document.createElement("span");
-                sp.className = `fixture-consensus__dot ${cls}`;
-                sp.textContent = txt;
-                legend.appendChild(sp);
-            };
-            addLeg("fixture-consensus__dot--a", `${TEAMS[m.a]?.name || "A"} ${pA}%`);
-            if (pD > 0) addLeg("fixture-consensus__dot--draw", `Empate ${pD}%`);
-            addLeg("fixture-consensus__dot--b", `${TEAMS[m.b]?.name || "B"} ${pB}%`);
-
-            const tot = document.createElement("span");
-            tot.className = "fixture-consensus__total";
-            tot.textContent = `${total} ${total === 1 ? "voto" : "votos"}`;
-
-            meta.append(legend, tot);
-            box.append(bar, meta);
+            box.appendChild(bar);
         });
 
         if (subEl) {
-            subEl.textContent = maxVotes > 0
-                ? `Pronósticos previos al partido · Total de votos: ${maxVotes}`
-                : "Pronósticos previos al partido según el Prode";
+            subEl.textContent = "¿Qué piensa la gente?";
         }
     };
 

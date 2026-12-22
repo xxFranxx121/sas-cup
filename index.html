@@ -26,7 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=33">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=34">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
@@ -268,7 +268,7 @@
                 <div class="coming-box teams-compact">
                     <div class="coming-box__head">
                         <p class="coming-box__title">Programación · Sábado 26/12</p>
-                        <p class="coming-box__sub" id="fixture-consensus-sub">Pronósticos previos de la gente según el Prode</p>
+                        <p class="coming-box__sub" id="fixture-consensus-sub">¿Qué piensa la gente?</p>
                     </div>
                     <ul class="fixture-list">
                         <li class="fixture-row" data-fixture-match="qf3">
@@ -374,7 +374,7 @@
 
             <details class="prode-rules">
                 <summary>
-                    <span>Ver puntaje, desempate y reglas de transparencia</span>
+                    <span>Ver puntaje y reglas del Prode</span>
                     <svg class="chev" viewBox="0 0 24 24" aria-hidden="true">
                         <path d="M6 9l6 6 6-6" />
                     </svg>
@@ -418,14 +418,14 @@
                 <button type="button" class="prode-tab" role="tab" aria-selected="false" aria-controls="panel-ranking"
                     id="tab-ranking" data-prode-tab="ranking">
                     <span>Ranking</span>
-                    <small class="prode-pill prode-pill--count" id="pill-ranking">0</small>
                 </button>
             </div>
 
             <!-- PANEL 1: ETAPA 1 (CUARTOS) -->
             <div class="prode-panel" id="panel-stage1" role="tabpanel" aria-labelledby="tab-stage1">
                 <div class="prode-status-bar" id="s1-banner">
-                    <span>Cierra <b>Sáb 26/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa hora</span>
+                    <span>Cierra <b>Sáb 26/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa
+                        hora</span>
                     <button type="button" class="prode-link-btn" id="s1-toggle-recover">¿Ya enviaste? Editar con
                         PIN</button>
                 </div>
@@ -461,7 +461,7 @@
                     <div class="prode-identity">
                         <div class="prode-identity__head">
                             <strong>Tus datos para el ranking</strong>
-                            <span>Sin contraseña · Tu @Instagram se muestra parcialmente oculto en público</span>
+                            <span>Tu @Instagram queda oculto para el público (solo lo ve la organización)</span>
                         </div>
                         <div class="prode-identity__fields">
                             <div class="field">
@@ -476,8 +476,7 @@
                                     <input id="p1-instagram" type="text" maxlength="35" required autocapitalize="off"
                                         autocorrect="off" spellcheck="false">
                                 </div>
-                                <small class="field__hint">En la web se muestra parcialmente oculto para tu
-                                    privacidad.</small>
+                                <small class="field__hint">Queda oculto al público en el ranking.</small>
                                 <small class="field__error" data-error-for="p1-instagram"></small>
                             </div>
                             <div class="field">
@@ -515,9 +514,11 @@
                     <p>Se habilita automáticamente apenas terminen los 4 Cuartos de final del sábado, con los cruces
                         reales de ambas competencias. Cierra el <b>Dom 27/12 a las 17:45 hs</b>.</p>
                     <div class="prode-locked-card__list">
-                        <p><b class="t-gold">Copa Oro:</b> los cuatro ganadores de los cuartos de final avanzarán a las semifinales
+                        <p><b class="t-gold">Copa Oro:</b> los cuatro ganadores de los cuartos de final avanzarán a las
+                            semifinales
                             de la SAS Cup.</p>
-                        <p><b class="t-silver">Copa Plata:</b> los cuatro equipos derrotados en los cuartos de final disputarán las
+                        <p><b class="t-silver">Copa Plata:</b> los cuatro equipos derrotados en los cuartos de final
+                            disputarán las
                             semifinales de esta nueva competencia, teniendo una oportunidad de revancha.</p>
                     </div>
                     <div class="prode-locked-card__cups">
@@ -533,7 +534,8 @@
                         aria-hidden="true">
 
                     <div class="prode-status-bar" id="s2-banner">
-                        <span>Cierra <b>Dom 27/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa hora</span>
+                        <span>Cierra <b>Dom 27/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa
+                            hora</span>
                         <button type="button" class="prode-link-btn" id="s2-toggle-recover">¿Ya enviaste? Editar con
                             PIN</button>
                     </div>
@@ -629,7 +631,7 @@
             <div class="prode-panel" id="panel-ranking" role="tabpanel" aria-labelledby="tab-ranking" hidden>
                 <div class="ranking-toolbar">
                     <div class="ranking-toolbar__search">
-                        <input id="ranking-search" type="search" placeholder="Buscar por nombre o código...">
+                        <input id="ranking-search" type="search" placeholder="Buscar por nombre...">
                     </div>
                     <button type="button" class="btn-secondary ranking-refresh-btn" id="btn-refresh-ranking">
                         Actualizar tabla
@@ -666,7 +668,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js?v=15"></script>
+    <script src="assets/js/inscripcion.js?v=19"></script>
 </body>
 
 </html>
