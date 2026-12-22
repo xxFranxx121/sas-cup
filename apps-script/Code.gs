@@ -21,6 +21,12 @@ const STAGE1_SHEET_NAME = "Prode_Etapa1";
 const STAGE2_SHEET_NAME = "Prode_Etapa2";
 const PRODE_CACHE_KEY = "sascup_prode_v3";
 
+// Seguridad del Prode: límite de intentos fallidos de PIN por @Instagram y etapa,
+// y caracteres iniciales que Sheets podría interpretar como fórmula.
+const PRODE_LOOKUP_MAX_FAILS = 5;
+const PRODE_LOOKUP_FAIL_WINDOW_SEC = 15 * 60;
+const PRODE_NAME_INVALID_START = /^[=+\-]/;
+
 const BRACKET_PAIRS = {
   qf1: ["hermas", "atlas"],
   qf2: ["chanar", "philadelphia"],
@@ -212,9 +218,9 @@ function doPost(e) {
     const sheet = SpreadsheetApp.openById(sheetId).getSheetByName(SHEET_NAME);
     sheet.appendRow([
       now,
-      teamName,
+      sheetSafeText_(teamName),
       instagram ? "https://instagram.com/" + instagram : "",
-      delegateName,
+      sheetSafeText_(delegateName),
       "https://wa.me/" + whatsapp.replace("+", ""),
       logoUrl,
       photoUrl,
@@ -545,6 +551,22 @@ function isNameUsedByOtherPlayer_(sheets, nameKey, ownIgKey) {
   return false;
 }
 
+function prodeNameError_(name) {
+  if (!name || name.length < 2) return "Ingresá tu nombre o apodo.";
+  if (PRODE_NAME_INVALID_START.test(name)) return "El nombre o apodo no puede empezar con =, + o -.";
+  return "";
+}
+
+function lookupFailKey_(stage, igKey) {
+  return "prode_lookup_fail_" + stage + "_" + encodeURIComponent(igKey);
+}
+
+function registerLookupFailure_(cache, key, currentCount) {
+  try {
+    cache.put(key, String(currentCount + 1), PRODE_LOOKUP_FAIL_WINDOW_SEC);
+  } catch (_) { }
+}
+
 function handleProdeLookup_(body) {
   const stage = Number(body.stage) === 2 ? 2 : 1;
   const igKey = normalizeInstagramKey_(body.instagram);
@@ -553,6 +575,20 @@ function handleProdeLookup_(body) {
   if (!igKey) return json({ ok: false, error: "Ingresá tu usuario de Instagram válido." });
   if (!pinHash) return json({ ok: false, error: "El PIN debe tener exactamente 4 números." });
 
+  // Límite de intentos fallidos por @Instagram y etapa (anti fuerza bruta del PIN).
+  const cache = CacheService.getScriptCache();
+  const failKey = lookupFailKey_(stage, igKey);
+  let failCount = 0;
+  try {
+    failCount = Number(cache.get(failKey) || 0) || 0;
+  } catch (_) { }
+  if (failCount >= PRODE_LOOKUP_MAX_FAILS) {
+    return json({
+      ok: false,
+      error: "Demasiados intentos fallidos. Por seguridad, esperá 15 minutos antes de volver a intentar o escribinos por DM a @sascupoficial.",
+    });
+  }
+
   const ss = openWorkbook_();
   const sheetName = stage === 2 ? STAGE2_SHEET_NAME : STAGE1_SHEET_NAME;
   const headers = stage === 2 ? STAGE2_HEADERS : STAGE1_HEADERS;
@@ -560,6 +596,7 @@ function handleProdeLookup_(body) {
   const existing = findPlayerRowByInstagram_(sheet, igKey);
 
   if (!existing) {
+    registerLookupFailure_(cache, failKey, failCount);
     return json({ ok: false, error: "No encontramos un prode con ese Instagram en la Etapa " + stage + "." });
   }
   const storedHash = String(existing.row[4]).trim();
@@ -570,8 +607,12 @@ function handleProdeLookup_(body) {
     });
   }
   if (storedHash !== pinHash) {
+    registerLookupFailure_(cache, failKey, failCount);
     return json({ ok: false, error: "El PIN de 4 dígitos no coincide con ese Instagram." });
   }
+  try {
+    cache.remove(failKey);
+  } catch (_) { }
 
   let picks = {};
   const dRow = existing.displayRow || existing.row;
@@ -625,7 +666,8 @@ function handleProdeStage1_(body, lock) {
   const pinHash = hashPin_(body.pin);
   const picks = body.picks || {};
 
-  if (name.length < 2) return json({ ok: false, error: "Ingresá tu nombre o apodo." });
+  const nameError = prodeNameError_(name);
+  if (nameError) return json({ ok: false, error: nameError });
   if (!igKey) return json({ ok: false, error: "Ingresá un usuario de Instagram válido." });
   if (!pinHash) return json({ ok: false, error: "Elegí un PIN de 4 números para poder editar." });
 
@@ -765,9 +807,10 @@ function handleProdeStage2_(body, lock) {
   }
 
   const name = rawName.length >= 2 ? rawName : (existingS2 ? clean(existingS2.row[3], 40) : (existingS1 ? clean(existingS1.row[3], 40) : ""));
-  if (name.length < 2) {
+  const nameError = prodeNameError_(name);
+  if (nameError) {
     lock.releaseLock();
-    return json({ ok: false, error: "Ingresá tu nombre o apodo." });
+    return json({ ok: false, error: nameError });
   }
   if (isNameUsedByOtherPlayer_([s1Sheet, s2Sheet], normalizeNameKey_(name), igKey)) {
     lock.releaseLock();
@@ -886,6 +929,18 @@ function limpiarCacheProde() {
   invalidateProdeCache_();
 }
 
+function officialResultsFingerprint_(official) {
+  const m = official.matches || {};
+  const parts = [official.allQFsFinished ? "1" : "0"];
+  Object.keys(m)
+    .sort()
+    .forEach((k) => {
+      const x = m[k];
+      parts.push([k, x.teamA, x.teamB, x.a, x.b, x.pen, x.finished ? 1 : 0, x.winner].join("|"));
+    });
+  return parts.join(";");
+}
+
 function getProdeState_() {
   const now = new Date();
   const stage1CloseMs = new Date(STAGE1_CLOSE_ISO).getTime();
@@ -893,23 +948,33 @@ function getProdeState_() {
   const stage1Open = now.getTime() < stage1CloseMs;
   const stage2Closed = now.getTime() >= stage2CloseMs;
 
+  // Los resultados oficiales son solo 10 filas: se leen siempre para poder invalidar
+  // la caché apenas el organizador los cambia o se habilitan las semifinales.
+  const ss = openWorkbook_();
+  const official = readOfficialResults_(ss);
+  const m = official.matches;
+  const stage2Open = official.allQFsFinished && !stage2Closed;
+  const resultsFingerprint = officialResultsFingerprint_(official);
+
   const cache = CacheService.getScriptCache();
   const cachedStr = cache.get(PRODE_CACHE_KEY);
   if (cachedStr) {
     try {
       const cached = JSON.parse(cachedStr);
-      // Solo reutiliza caché si el estado de cierre no cambió desde que se cacheó
-      if (cached.stage1Open === stage1Open && cached.stage2Closed === stage2Closed) {
+      // Reutiliza la caché solo si nada relevante cambió desde que se guardó.
+      if (
+        cached.stage1Open === stage1Open &&
+        cached.stage2Closed === stage2Closed &&
+        cached.stage2Open === stage2Open &&
+        cached.allQFsFinished === official.allQFsFinished &&
+        cached.resultsFingerprint === resultsFingerprint
+      ) {
+        delete cached.resultsFingerprint;
         cached.serverNow = now.toISOString();
         return cached;
       }
     } catch (_) { }
   }
-
-  const ss = openWorkbook_();
-  const official = readOfficialResults_(ss);
-  const m = official.matches;
-  const stage2Open = official.allQFsFinished && !stage2Closed;
 
   const s1Sheet = getOrCreateProdeSheet_(ss, STAGE1_SHEET_NAME, STAGE1_HEADERS);
   const s2Sheet = getOrCreateProdeSheet_(ss, STAGE2_SHEET_NAME, STAGE2_HEADERS);
@@ -1089,7 +1154,11 @@ function getProdeState_() {
   };
 
   try {
-    cache.put(PRODE_CACHE_KEY, JSON.stringify(payload), 45);
+    cache.put(
+      PRODE_CACHE_KEY,
+      JSON.stringify(Object.assign({}, payload, { resultsFingerprint: resultsFingerprint })),
+      45
+    );
   } catch (_) { }
 
   return payload;
@@ -1111,6 +1180,12 @@ function saveFile(folder, file, baseName) {
 
 function clean(value, max) {
   return String(value || "").replace(/[\u0000-\u001F]/g, "").trim().slice(0, max);
+}
+
+/** Prefija con apóstrofo los textos que Sheets podría evaluar como fórmula (solo para celdas). */
+function sheetSafeText_(value) {
+  const s = String(value || "");
+  return /^[=+\-]/.test(s) ? "'" + s : s;
 }
 
 function escapeHtml(s) {

@@ -44,5 +44,10 @@ Listo. Hacé una inscripción de prueba y revisá que aparezca en la planilla.
 - Opcionalmente ejecutá **`setup`** una vez desde el editor para crear al instante las 3 pestañas nuevas en tu planilla:
   1. **`Resultados`**: cargá ahí `Goles A`, `Goles B`, `Penales` *(solo si empataron, eligiendo `Equipo A` o `Equipo B`)* y cambiá **`Estado`** a `Finalizado` a medida que terminen los partidos.
   2. **`Prode_Etapa1`** y **`Prode_Etapa2`**: guardan cada pronóstico identificado por `@instagram` (completo para que puedas contactar al ganador; en la web se muestra parcialmente oculto) + `PinHash` (PIN de 4 dígitos cifrado para permitir ediciones solo hasta las **17:45 hs**).
-- Apenas marques los **4 Cuartos (`qf1` a `qf4`)** como `Finalizado` en **`Resultados`**, la web habilita automáticamente la **Etapa 2 (Semis y Finales de Oro y Plata)** con los cruces reales y calcula el ranking en vivo (se actualiza cada ~45 segundos).
+- Apenas marques los **4 Cuartos (`qf1` a `qf4`)** como `Finalizado` en **`Resultados`**, la web habilita automáticamente la **Etapa 2 (Semis y Finales de Oro y Plata)** con los cruces reales y calcula el ranking en vivo (la página consulta el estado cada **45 segundos** y también al volver a la pestaña). Los cambios en `Resultados` invalidan la caché al instante en la siguiente consulta.
 - **Si alguien olvida su PIN** y te escribe por DM a `@sascupoficial`: entrá a `Prode_Etapa1` (y/o `Prode_Etapa2`), buscá su fila y **borrá el contenido de la celda `PinHash` (columna E)** para dejarla vacía. Con eso el jugador podrá volver a enviar el formulario eligiendo un PIN nuevo sin perder su lugar ni duplicar fila.
+
+### Seguridad del Prode
+
+- **Límite de intentos de PIN:** tras **5 intentos fallidos** para un mismo `@Instagram` y etapa, la búsqueda queda bloqueada **15 minutos** (se guarda en la caché del script).
+- **Nombres y planilla:** los nombres/apodos que empiezan con `=`, `+` o `-` se rechazan en el Prode, y las inscripciones antiguas se guardan como texto seguro para evitar fórmulas en Google Sheets.

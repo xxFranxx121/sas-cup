@@ -553,6 +553,13 @@ function initProde() {
 
     const isValidIg = (ig) => /^[a-z0-9._]{1,30}$/.test(ig);
     const isValidPin = (pin) => /^\d{4}$/.test(pin);
+    // Evita nombres que Sheets pueda interpretar como fórmula (ver sanitización en Code.gs).
+    const INVALID_NAME_START = /^[=+\-]/;
+    const prodeNameError = (name) => {
+        if (name.length < 2) return "Ingresá tu nombre o apodo.";
+        if (INVALID_NAME_START.test(name)) return "El nombre o apodo no puede empezar con =, + o -.";
+        return "";
+    };
 
     $$(".pin-input").forEach((el) => {
         el.addEventListener("input", () => {
@@ -1548,7 +1555,15 @@ function initProde() {
             : list;
 
         rankingList.replaceChildren();
-        if (rankingEmpty) rankingEmpty.hidden = filtered.length > 0;
+        if (rankingEmpty) {
+            rankingEmpty.hidden = filtered.length > 0;
+            if (!filtered.length) {
+                rankingEmpty.textContent =
+                    q && list.length
+                        ? "No encontramos participantes que coincidan con tu búsqueda."
+                        : "Todavía no hay participantes cargados. ¡Sé el primero en jugar Cuartos de final!";
+            }
+        }
 
         filtered.forEach((pl) => {
             const realRank = list.findIndex((other) => other.points === pl.points && other.exacts === pl.exacts) + 1;
@@ -1765,11 +1780,12 @@ function initProde() {
         const name = $("#p1-name").value.trim();
         const ig = normalizeInstagram($("#p1-instagram").value).toLowerCase();
         const pin = $("#p1-pin").value.trim();
-        setError("p1-name", name.length < 2 ? "Ingresá tu nombre o apodo." : "");
+        const nameErr = prodeNameError(name);
+        setError("p1-name", nameErr);
         setError("p1-instagram", isValidIg(ig) ? "" : "Ingresá un usuario de Instagram válido.");
         setError("p1-pin", isValidPin(pin) ? "" : "Elegí un PIN de 4 números.");
 
-        if (name.length < 2 || !isValidIg(ig) || !isValidPin(pin)) return;
+        if (nameErr || !isValidIg(ig) || !isValidPin(pin)) return;
 
         if (local.player?.instagram && local.player.instagram !== "@" + ig) {
             setError("p1-instagram", "Este navegador ya registró una jugada. Solo se permite 1 participación por persona.");
@@ -1862,7 +1878,11 @@ function initProde() {
         const name = $("#p2-name").value.trim();
         setError("p2-instagram", isValidIg(ig) ? "" : "Ingresá tu usuario de Instagram válido.");
         setError("p2-pin", isValidPin(pin) ? "" : "Ingresá tu PIN de 4 números.");
-        if (!isValidIg(ig) || !isValidPin(pin)) return;
+        const nameErr = name
+            ? (name.length < 2 ? "Ingresá al menos 2 letras o dejá el campo vacío." : prodeNameError(name))
+            : "";
+        setError("p2-name", nameErr);
+        if (!isValidIg(ig) || !isValidPin(pin) || nameErr) return;
 
         if (local.player?.instagram && local.player.instagram !== "@" + ig) {
             setError("p2-instagram", "Este navegador ya registró una jugada. Usá el mismo @Instagram con el que te anotaste.");
@@ -2035,32 +2055,111 @@ function initProde() {
         renderStage1();
         renderStage2();
         renderRanking();
+        Object.assign(renderSigs, currentStateSigs());
     };
 
-    const loadProdeState = async () => {
-        if (!SCRIPT_URL) {
-            renderAll();
-            return;
-        }
+    // Firmas por sección: el auto-refresh solo redibuja lo que cambió (así no se pierde
+    // el foco mientras alguien escribe sus marcadores ni se colapsa el ranking).
+    const renderSigs = { stats: "", stage1: "", stage2: "", ranking: "" };
+    const sigOf = (value) => {
         try {
-            const res = await fetch(`${SCRIPT_URL}?action=prode`);
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data && data.ok && data.prode) {
-                serverState = data;
-                renderAll();
-            }
-        } catch (_) { }
+            return JSON.stringify(value);
+        } catch (_) {
+            return "";
+        }
+    };
+    const currentStateSigs = () => ({
+        stats: sigOf(serverState.matchStats || {}),
+        stage1: sigOf([serverState.stage1Open, serverState.results || {}]),
+        stage2: sigOf([
+            serverState.stage2Open,
+            serverState.stage2Closed,
+            serverState.stage1Open,
+            serverState.results || {},
+        ]),
+        ranking: sigOf([
+            serverState.leaderboard || [],
+            serverState.stage1Open,
+            serverState.stage2Closed,
+            serverState.results || {},
+        ]),
+    });
+    const renderAllIfChanged = () => {
+        const sigs = currentStateSigs();
+        if (sigs.stats !== renderSigs.stats) {
+            renderFixtureStats();
+            renderSigs.stats = sigs.stats;
+        }
+        if (sigs.stage1 !== renderSigs.stage1) {
+            renderStage1();
+            renderSigs.stage1 = sigs.stage1;
+        }
+        if (sigs.stage2 !== renderSigs.stage2) {
+            renderStage2();
+            renderSigs.stage2 = sigs.stage2;
+        }
+        if (sigs.ranking !== renderSigs.ranking) {
+            renderRanking();
+            renderSigs.ranking = sigs.ranking;
+        }
+    };
+
+    let stateFetchInFlight = null;
+    /** Descarga el estado público del Prode. Devuelve true si se actualizó. */
+    const loadProdeState = async ({ silent = false } = {}) => {
+        if (!SCRIPT_URL) {
+            if (!silent) renderAll();
+            return false;
+        }
+        if (!stateFetchInFlight) {
+            stateFetchInFlight = (async () => {
+                try {
+                    const res = await fetch(`${SCRIPT_URL}?action=prode`, { cache: "no-store" });
+                    const data = await res.json().catch(() => ({}));
+                    if (res.ok && data && data.ok && data.prode) {
+                        serverState = data;
+                        return true;
+                    }
+                } catch (_) { }
+                return false;
+            })();
+        }
+        const pending = stateFetchInFlight;
+        const ok = await pending;
+        if (stateFetchInFlight === pending) stateFetchInFlight = null;
+        if (ok) {
+            if (silent) renderAllIfChanged();
+            else renderAll();
+        }
+        return ok;
+    };
+
+    const AUTO_REFRESH_MS = 45000;
+    let autoRefreshTimer = null;
+    const startAutoRefresh = () => {
+        if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+        autoRefreshTimer = setInterval(() => {
+            if (document.hidden) return;
+            loadProdeState({ silent: true });
+        }, AUTO_REFRESH_MS);
+        document.addEventListener("visibilitychange", () => {
+            if (!document.hidden) loadProdeState({ silent: true });
+        });
+        window.addEventListener("pagehide", () => {
+            if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+        });
     };
 
     rankingSearch?.addEventListener("input", renderRanking);
     rankingRefresh?.addEventListener("click", async () => {
         rankingRefresh.disabled = true;
-        await loadProdeState();
+        const ok = await loadProdeState();
         rankingRefresh.disabled = false;
-        toast("Tabla actualizada");
+        toast(ok ? "Tabla actualizada" : "No se pudo actualizar. Revisá tu conexión.");
     });
 
     renderAll();
     loadProdeState();
+    startAutoRefresh();
 }
 initProde();
