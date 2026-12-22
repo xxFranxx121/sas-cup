@@ -26,7 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=36">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=38">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
@@ -411,7 +411,7 @@
                         <ul>
                             <li><b>1 participación por persona:</b> se valida con tu <b>@Instagram real</b> y apodo único (verificable por DM; cuentas falsas o duplicadas quedan descalificadas).</li>
                             <li><b>Edición y PIN:</b> podés editar tus pronósticos con tu <b>@Instagram + PIN de 4 dígitos</b> solo hasta el cierre. Al cerrar cada instancia se bloquean los cambios y se destapan los pronósticos de todos.</li>
-                            <li><b>¿Olvidaste tu PIN?</b> Escribinos por DM a <a href="https://www.instagram.com/sascupoficial/" target="_blank" rel="noopener">@sascupoficial</a> desde tu cuenta y lo destrabamos manualmente.</li>
+                            <li><b>¿Olvidaste tu PIN?</b> DM a <b>@sascupoficial</b> desde tu cuenta y lo destrabamos.</li>
                         </ul>
                     </div>
                 </div>
@@ -437,10 +437,10 @@
             <!-- PANEL 1: ETAPA 1 (CUARTOS) -->
             <div class="prode-panel" id="panel-stage1" role="tabpanel" aria-labelledby="tab-stage1">
                 <div class="prode-status-bar" id="s1-banner">
-                    <span>Cierra <b>Sáb 26/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa
-                        hora</span>
-                    <button type="button" class="prode-link-btn" id="s1-toggle-recover">¿Ya enviaste? Editar con
-                        PIN</button>
+                    <span>Los Cuartos de final del Prode cierran el <b>Sáb 26/12 · 17:45 hs</b>. Si entraste desde
+                        otro dispositivo, iniciá sesión con tu @Instagram y tu PIN secreto para editar tu
+                        pronóstico.</span>
+                    <button type="button" class="prode-link-btn" id="s1-toggle-recover">Editar con PIN</button>
                 </div>
 
                 <div class="prode-recover" id="s1-recover" hidden>
@@ -458,9 +458,8 @@
                             prode</button>
                     </div>
                     <small class="field__error" id="s1-rec-error"></small>
-                    <small class="field__hint">¿Olvidaste tu PIN? Escribinos por DM en Instagram a <a
-                            href="https://www.instagram.com/sascupoficial/" target="_blank"
-                            rel="noopener">@sascupoficial</a> para destrabarlo.</small>
+                    <small class="field__hint">¿Olvidaste tu PIN? DM a <b>@sascupoficial</b> desde tu cuenta y lo
+                        destrabamos.</small>
                 </div>
 
                 <div class="prode-receipt" id="s1-receipt" hidden></div>
@@ -523,21 +522,116 @@
             <!-- PANEL 2: ETAPA 2 (SEMIS + FINALES ORO Y PLATA) -->
             <div class="prode-panel" id="panel-stage2" role="tabpanel" aria-labelledby="tab-stage2" hidden>
                 <div class="prode-locked-card" id="s2-locked">
-                    <h3>Semifinales y finales (Oro + Plata)</h3>
-                    <p>Se habilita automáticamente apenas terminen los 4 Cuartos de final del sábado, con los cruces
-                        reales de ambas competencias. Cierra el <b>Dom 27/12 a las 17:45 hs</b>.</p>
-                    <div class="prode-locked-card__list">
-                        <p><b class="t-gold">Copa Oro:</b> los cuatro ganadores de los cuartos de final avanzarán a las
-                            semifinales
-                            de la SAS Cup.</p>
-                        <p><b class="t-silver">Copa Plata:</b> los cuatro equipos derrotados en los cuartos de final
-                            disputarán las
-                            semifinales de esta nueva competencia, teniendo una oportunidad de revancha.</p>
+                    <div class="prode-locked-card__head">
+                        <span class="prode-locked-card__icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                                stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="4" y="10" width="16" height="10" rx="2.5" />
+                                <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                            </svg>
+                        </span>
+                        <div class="prode-locked-card__intro">
+                            <div class="prode-locked-card__title-row">
+                                <h3 id="s2-locked-title">Semifinales y finales</h3>
+                                <span class="prode-locked-card__deadline" id="s2-locked-deadline">Cierra Dom 27/12 ·
+                                    17:45</span>
+                            </div>
+                            <p id="s2-locked-lead">Se habilita apenas terminen los 4 Cuartos de final, con los cruces
+                                reales de Oro y Plata.</p>
+                        </div>
                     </div>
-                    <div class="prode-locked-card__cups">
-                        <span class="cup-chip cup-chip--gold">Semi 1 + Semi 2 + Final Copa Oro</span>
-                        <span class="cup-chip cup-chip--silver">Semi 1 + Semi 2 + Final Copa Plata</span>
+
+                    <div class="prode-locked-card__progress" id="s2-locked-progress-wrap">
+                        <div class="prode-locked-card__progress-head">
+                            <span>Cuartos finalizados</span>
+                            <b id="s2-locked-progress-label">0/4</b>
+                        </div>
+                        <div class="prode-locked-card__progress-track" id="s2-locked-progress" role="progressbar"
+                            aria-label="Cuartos de final finalizados" aria-valuemin="0" aria-valuemax="4"
+                            aria-valuenow="0">
+                            <span class="prode-locked-card__progress-fill" id="s2-locked-progress-fill"></span>
+                        </div>
                     </div>
+
+                    <div class="prode-locked-card__cups" id="s2-locked-cups">
+                        <article class="locked-cup locked-cup--gold">
+                            <header class="locked-cup__head">
+                                <span class="locked-cup__tag">Copa Oro</span>
+                                <h4>SAS Cup</h4>
+                            </header>
+                            <ul class="locked-cup__slots">
+                                <li class="locked-cup__slot">
+                                    <span class="locked-cup__match">Semi 1</span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador QF1</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador QF2</span>
+                                    </div>
+                                </li>
+                                <li class="locked-cup__slot">
+                                    <span class="locked-cup__match">Semi 2</span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador QF3</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador QF4</span>
+                                    </div>
+                                </li>
+                                <li class="locked-cup__slot locked-cup__slot--final">
+                                    <span class="locked-cup__match">Final<b class="locked-cup__bonus">+5
+                                            campeón</b></span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador Semi 1</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador Semi 2</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </article>
+
+                        <article class="locked-cup locked-cup--silver">
+                            <header class="locked-cup__head">
+                                <span class="locked-cup__tag">Copa Plata</span>
+                                <h4>Revancha</h4>
+                            </header>
+                            <ul class="locked-cup__slots">
+                                <li class="locked-cup__slot">
+                                    <span class="locked-cup__match">Semi 1</span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Perdedor QF1</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Perdedor QF2</span>
+                                    </div>
+                                </li>
+                                <li class="locked-cup__slot">
+                                    <span class="locked-cup__match">Semi 2</span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Perdedor QF3</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Perdedor QF4</span>
+                                    </div>
+                                </li>
+                                <li class="locked-cup__slot locked-cup__slot--final">
+                                    <span class="locked-cup__match">Final<b class="locked-cup__bonus">+5
+                                            campeón</b></span>
+                                    <div class="locked-cup__teams">
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador Semi 1</span>
+                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                                aria-hidden="true"></i>Ganador Semi 2</span>
+                                    </div>
+                                </li>
+                            </ul>
+                        </article>
+                    </div>
+
+                    <button type="button" class="btn-secondary prode-locked-card__cta" id="s2-locked-cta">
+                        Cargá tus Cuartos mientras esperás →
+                    </button>
                 </div>
 
                 <div class="prode-receipt" id="s2-receipt" hidden></div>
@@ -547,10 +641,10 @@
                         aria-hidden="true">
 
                     <div class="prode-status-bar" id="s2-banner">
-                        <span>Cierra <b>Dom 27/12 · 17:45 hs</b> · Podés editar con tu @Instagram + PIN hasta esa
-                            hora</span>
-                        <button type="button" class="prode-link-btn" id="s2-toggle-recover">¿Ya enviaste? Editar con
-                            PIN</button>
+                        <span>Las Semifinales y Finales del Prode cierran el <b>Dom 27/12 · 17:45 hs</b>. Si entraste
+                            desde otro dispositivo, iniciá sesión con tu @Instagram y tu PIN secreto para editar tu
+                            pronóstico.</span>
+                        <button type="button" class="prode-link-btn" id="s2-toggle-recover">Editar con PIN</button>
                     </div>
 
                     <div class="prode-recover" id="s2-recover" hidden>
@@ -568,9 +662,8 @@
                                 prode</button>
                         </div>
                         <small class="field__error" id="s2-rec-error"></small>
-                        <small class="field__hint">¿Olvidaste tu PIN? Escribinos por DM en Instagram a <a
-                                href="https://www.instagram.com/sascupoficial/" target="_blank"
-                                rel="noopener">@sascupoficial</a> para destrabarlo.</small>
+                        <small class="field__hint">¿Olvidaste tu PIN? DM a <b>@sascupoficial</b> desde tu cuenta y lo
+                            destrabamos.</small>
                     </div>
 
                     <div class="cups-panels prode-cups-panels">
@@ -660,28 +753,11 @@
                 <ol class="ranking-list" id="ranking-list"></ol>
             </div>
         </section>
-
-        <footer class="footer">
-            <a href="https://www.instagram.com/sascupoficial/" target="_blank" rel="noopener" id="link-instagram">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="3" y="3" width="18" height="18" rx="5" />
-                    <circle cx="12" cy="12" r="4" />
-                    <circle cx="17.5" cy="6.5" r="1" class="fill" />
-                </svg>
-                @sascupoficial
-            </a>
-            <a href="https://wa.me/5493854999100" target="_blank" rel="noopener" id="link-whatsapp">
-                <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M4 20l1.3-4A8 8 0 1112 20a8 8 0 01-4-1.1z" />
-                </svg>
-                +54 9 3854 99-9100
-            </a>
-        </footer>
     </main>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js?v=21"></script>
+    <script src="assets/js/inscripcion.js?v=23"></script>
 </body>
 
 </html>

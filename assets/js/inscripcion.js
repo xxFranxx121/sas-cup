@@ -84,8 +84,6 @@ function initCountdown() {
 initCountdown();
 
 /* ---------- Medición de enlaces de contacto ---------- */
-$("#link-instagram")?.addEventListener("click", () => trackEvent("click_social", { channel: "instagram" }));
-$("#link-whatsapp")?.addEventListener("click", () => trackEvent("click_social", { channel: "whatsapp_footer" }));
 $("#btn-launch-instagram")?.addEventListener("click", () => trackEvent("click_social", { channel: "instagram_launch" }));
 $("#btn-go-vote")?.addEventListener("click", () => trackEvent("click_navigation", { target: "bracket_vote" }));
 
@@ -151,6 +149,15 @@ function initProde() {
     const s1CancelEditBtn = $("#s1-cancel-edit");
 
     const s2Locked = $("#s2-locked");
+    const s2LockedTitle = $("#s2-locked-title");
+    const s2LockedLead = $("#s2-locked-lead");
+    const s2LockedDeadline = $("#s2-locked-deadline");
+    const s2LockedProgressWrap = $("#s2-locked-progress-wrap");
+    const s2LockedProgress = $("#s2-locked-progress");
+    const s2LockedProgressLabel = $("#s2-locked-progress-label");
+    const s2LockedProgressFill = $("#s2-locked-progress-fill");
+    const s2LockedCups = $("#s2-locked-cups");
+    const s2LockedCta = $("#s2-locked-cta");
     const s2Recover = $("#s2-recover");
     const s2ToggleRecover = $("#s2-toggle-recover");
     const s2RecBtn = $("#s2-rec-btn");
@@ -285,6 +292,7 @@ function initProde() {
         });
     };
     tabs.forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.prodeTab)));
+    s2LockedCta?.addEventListener("click", () => switchTab("stage1"));
 
     /* ---------- Render tarjeta de marcador ---------- */
     const createTeamSlotEl = (teamId, placeholderText, side, pickObj, onChange, disabled) => {
@@ -1083,6 +1091,31 @@ function initProde() {
         );
     };
 
+    const renderLockedCard = (closed) => {
+        if (!s2Locked) return;
+        s2Locked.hidden = false;
+        if (s2LockedTitle) s2LockedTitle.textContent = closed ? "Semifinales y finales cerrados" : "Semifinales y finales";
+        if (s2LockedLead) {
+            s2LockedLead.textContent = closed
+                ? "Cerraron el Dom 27/12 a las 17:45 hs. Seguí la definición en vivo desde la pestaña Ranking."
+                : "Se habilita apenas terminen los 4 Cuartos de final, con los cruces reales de Oro y Plata.";
+        }
+        if (s2LockedDeadline) {
+            s2LockedDeadline.textContent = closed ? "Cerrada" : "Cierra Dom 27/12 · 17:45";
+            s2LockedDeadline.classList.toggle("is-closed", closed);
+        }
+        if (s2LockedProgressWrap) s2LockedProgressWrap.hidden = closed;
+        if (s2LockedCups) s2LockedCups.hidden = closed;
+        if (s2LockedCta) s2LockedCta.hidden = closed;
+        if (closed) return;
+
+        const finishedQfs = ["qf1", "qf2", "qf3", "qf4"]
+            .filter((k) => serverState.results?.[k]?.finished).length;
+        if (s2LockedProgressLabel) s2LockedProgressLabel.textContent = `${finishedQfs}/4`;
+        if (s2LockedProgressFill) s2LockedProgressFill.style.width = `${(finishedQfs / 4) * 100}%`;
+        if (s2LockedProgress) s2LockedProgress.setAttribute("aria-valuenow", String(finishedQfs));
+    };
+
     const renderStage2 = () => {
         if (local.player) {
             if ($("#p2-instagram") && !$("#p2-instagram").value) $("#p2-instagram").value = (local.player.instagram || "").replace(/^@/, "");
@@ -1114,11 +1147,7 @@ function initProde() {
             editingStage2 = false;
             if (s2Form) s2Form.hidden = true;
             if (s2Recover) s2Recover.hidden = true;
-            if (s2Locked) {
-                s2Locked.hidden = false;
-                s2Locked.querySelector("h3").textContent = "Semifinales y finales cerrados";
-                s2Locked.querySelector("p").textContent = "Semifinales y finales cerraron a las 17:45 hs. Seguí la definición en vivo desde la pestaña Ranking.";
-            }
+            renderLockedCard(true);
             pillStage2.textContent = "Cerrada";
             pillStage2.className = "prode-pill prode-pill--closed";
             return;
@@ -1127,7 +1156,7 @@ function initProde() {
         if (!serverState.stage2Open) {
             editingStage2 = false;
             if (s2Form) s2Form.hidden = true;
-            if (s2Locked) s2Locked.hidden = false;
+            renderLockedCard(false);
             pillStage2.textContent = "Sáb noche";
             pillStage2.className = "prode-pill";
             return;
