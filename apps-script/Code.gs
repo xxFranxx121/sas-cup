@@ -1,21 +1,16 @@
 /**
- * SAS CUP 2026 · Receptor de inscripciones y Prode oficial (2 Etapas)
+ * SAS CUP 2026 · Backend del Prode oficial (2 Etapas)
  * -------------------------------------------------------------------
- * - Inscripciones: guarda cada equipo en "Inscripciones" y archivos en Drive.
- * - Prode: guarda pronósticos inmutables en "Prode_Etapa1" y "Prode_Etapa2",
- *   lee los marcadores oficiales de "Resultados" y calcula el ranking en el servidor.
+ * - Guarda pronósticos inmutables en "Prode_Etapa1" y "Prode_Etapa2".
+ * - Lee los marcadores oficiales de "Resultados" y calcula el ranking en el servidor.
  *
- * Cómo actualizarlo: ver GUIA.md en esta misma carpeta.
+ * Cómo actualizarlo: ver apps-script/GUIA.md y README.md.
  */
-
-// Mail que recibe un aviso por cada inscripción nueva (opcional).
-const NOTIFY_EMAIL = "";
 
 // Cierres oficiales (hora Argentina UTC-3) verificados con el reloj del servidor de Google.
 const STAGE1_CLOSE_ISO = "2026-12-26T17:45:00-03:00";
 const STAGE2_CLOSE_ISO = "2026-12-27T17:45:00-03:00";
 
-const SHEET_NAME = "Inscripciones";
 const RESULTS_SHEET_NAME = "Resultados";
 const STAGE1_SHEET_NAME = "Prode_Etapa1";
 const STAGE2_SHEET_NAME = "Prode_Etapa2";
@@ -95,24 +90,8 @@ const STAGE2_HEADERS = [
   "FinalPlata",
 ];
 
-const HEADERS = [
-  "Fecha",
-  "Equipo",
-  "Instagram",
-  "Delegado",
-  "WhatsApp",
-  "Logo",
-  "Foto del equipo",
-  "Comprobante seña",
-  "Carpeta",
-  "Estado seña",
-];
-
-const MAX_FILE_BYTES = 12 * 1024 * 1024;
-const ALLOWED_TYPES = /^(image\/[a-z0-9.+-]+|application\/pdf|application\/octet-stream)$/i;
-
 /**
- * PASO 1: ejecutá esta función para inicializar las hojas de Inscripciones y Prode.
+ * PASO 1: ejecutá esta función para inicializar las hojas del Prode.
  * Es seguro ejecutarla más de una vez (no borra datos existentes).
  */
 function setup() {
@@ -123,29 +102,8 @@ function setup() {
   if (savedSheetId) {
     ss = SpreadsheetApp.openById(savedSheetId);
   } else {
-    ss = SpreadsheetApp.create("Inscripciones SAS CUP 2026");
+    ss = SpreadsheetApp.create("SAS CUP 2026 · Prode");
     props.setProperty("SHEET_ID", ss.getId());
-  }
-
-  let sheet = ss.getSheetByName(SHEET_NAME);
-  if (!sheet) {
-    sheet = ss.getSheets()[0];
-    sheet.setName(SHEET_NAME);
-  }
-  if (sheet.getLastRow() === 0) {
-    sheet.appendRow(HEADERS);
-    sheet
-      .getRange(1, 1, 1, HEADERS.length)
-      .setFontWeight("bold")
-      .setBackground("#0b1a3a")
-      .setFontColor("#ffffff");
-    sheet.setFrozenRows(1);
-    sheet.setColumnWidths(1, HEADERS.length, 170);
-
-    const rule = SpreadsheetApp.newDataValidation()
-      .requireValueInList(["Pendiente", "Verificada", "Rechazada"], true)
-      .build();
-    sheet.getRange(2, HEADERS.length, 500, 1).setDataValidation(rule);
   }
 
   getOrCreateResultsSheet_(ss);
@@ -155,19 +113,11 @@ function setup() {
   repairDateFormattedPicks_(s2Sheet, STAGE2_HEADERS.length, 6);
   invalidateProdeCache_();
 
-  let folderId = props.getProperty("FOLDER_ID");
-  if (!folderId) {
-    const folder = DriveApp.createFolder("Inscripciones SAS CUP 2026");
-    folderId = folder.getId();
-    props.setProperty("FOLDER_ID", folderId);
-  }
-
   Logger.log("✅ Listo");
   Logger.log("Planilla: " + ss.getUrl());
-  Logger.log("Carpeta:  " + DriveApp.getFolderById(folderId).getUrl());
 }
 
-/** Responde a envíos de inscripción o prode. */
+/** Responde a los envíos del Prode (crear, editar y recuperar pronósticos). */
 function doPost(e) {
   const lock = LockService.getScriptLock();
   try {
@@ -186,66 +136,7 @@ function doPost(e) {
       return handleProdeLookup_(body);
     }
 
-    const teamName = clean(body.teamName, 60);
-    const delegateName = clean(body.delegateName, 80);
-    const whatsapp = clean(body.whatsapp, 20);
-    const instagram = clean(body.instagram, 40).replace(/^@+/, "");
-    const files = body.files || {};
-
-    if (!teamName || !delegateName || !/^\+549\d{10}$/.test(whatsapp)) {
-      return json({ ok: false, error: "Faltan datos obligatorios." });
-    }
-    if (!files.logo || !files.receipt) {
-      return json({ ok: false, error: "Faltan el logo o el comprobante." });
-    }
-
-    const props = PropertiesService.getScriptProperties();
-    const sheetId = props.getProperty("SHEET_ID");
-    const rootId = props.getProperty("FOLDER_ID");
-    if (!sheetId || !rootId) {
-      return json({ ok: false, error: "El receptor no está configurado (ejecutá setup)." });
-    }
-
-    const now = new Date();
-    const stamp = Utilities.formatDate(now, "America/Argentina/Buenos_Aires", "yyyy-MM-dd HH.mm");
-    const folder = DriveApp.getFolderById(rootId).createFolder(stamp + " · " + teamName);
-
-    const logoUrl = saveFile(folder, files.logo, "Logo - " + teamName);
-    const photoUrl = files.photo ? saveFile(folder, files.photo, "Foto - " + teamName) : "";
-    const receiptUrl = saveFile(folder, files.receipt, "Comprobante - " + teamName);
-
-    lock.waitLock(20000);
-    const sheet = SpreadsheetApp.openById(sheetId).getSheetByName(SHEET_NAME);
-    sheet.appendRow([
-      now,
-      sheetSafeText_(teamName),
-      instagram ? "https://instagram.com/" + instagram : "",
-      sheetSafeText_(delegateName),
-      "https://wa.me/" + whatsapp.replace("+", ""),
-      logoUrl,
-      photoUrl,
-      receiptUrl,
-      folder.getUrl(),
-      "Pendiente",
-    ]);
-    SpreadsheetApp.flush();
-    lock.releaseLock();
-
-    if (NOTIFY_EMAIL) {
-      MailApp.sendEmail({
-        to: NOTIFY_EMAIL,
-        subject: "🏆 Nueva inscripción SAS CUP 2026: " + teamName,
-        htmlBody:
-          "<h2>" + escapeHtml(teamName) + "</h2>" +
-          "<p><b>Delegado:</b> " + escapeHtml(delegateName) + "<br>" +
-          "<b>WhatsApp:</b> <a href='https://wa.me/" + whatsapp.replace("+", "") + "'>" + whatsapp + "</a><br>" +
-          (instagram ? "<b>Instagram:</b> @" + escapeHtml(instagram) + "<br>" : "") +
-          "<b>Comprobante:</b> <a href='" + receiptUrl + "'>ver</a><br>" +
-          "<b>Carpeta:</b> <a href='" + folder.getUrl() + "'>abrir</a></p>",
-      });
-    }
-
-    return json({ ok: true });
+    return json({ ok: false, error: "Acción no válida." });
   } catch (err) {
     console.error(err);
     return json({ ok: false, error: "Error interno." });
@@ -392,14 +283,6 @@ function normalizeInstagramKey_(raw) {
   v = v.split(/[/?#]/)[0].replace(/^@+/, "");
   if (!/^[a-z0-9._]{1,30}$/.test(v)) return "";
   return "@" + v;
-}
-
-function maskInstagram_(ig) {
-  const h = String(ig || "").replace(/^@+/, "");
-  if (!h) return "";
-  if (h.length <= 2) return "@" + h[0] + "*";
-  if (h.length <= 5) return "@" + h.slice(0, 2) + "*".repeat(h.length - 2);
-  return "@" + h.slice(0, 2) + "*".repeat(Math.min(4, h.length - 4)) + h.slice(-2);
 }
 
 function roundToHundred_(counts) {
@@ -1165,33 +1048,8 @@ function getProdeState_() {
 }
 
 /* ---------- Helpers ---------- */
-function saveFile(folder, file, baseName) {
-  if (!file || !file.data) return "";
-  const type = String(file.type || "application/octet-stream");
-  if (!ALLOWED_TYPES.test(type)) throw new Error("Tipo de archivo no permitido: " + type);
-
-  const bytes = Utilities.base64Decode(file.data);
-  if (bytes.length > MAX_FILE_BYTES) throw new Error("Archivo demasiado grande");
-
-  const ext = (String(file.name || "").match(/\.[a-z0-9]{2,5}$/i) || [""])[0];
-  const blob = Utilities.newBlob(bytes, type, baseName + ext);
-  return folder.createFile(blob).getUrl();
-}
-
 function clean(value, max) {
   return String(value || "").replace(/[\u0000-\u001F]/g, "").trim().slice(0, max);
-}
-
-/** Prefija con apóstrofo los textos que Sheets podría evaluar como fórmula (solo para celdas). */
-function sheetSafeText_(value) {
-  const s = String(value || "");
-  return /^[=+\-]/.test(s) ? "'" + s : s;
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, (c) => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
-  }[c]));
 }
 
 function json(obj) {
