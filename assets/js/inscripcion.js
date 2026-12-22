@@ -175,6 +175,10 @@ function initProde() {
     const rankingAuditNote = $("#ranking-audit-note");
     const rankingEmpty = $("#ranking-empty");
     const rankingList = $("#ranking-list");
+    const rankingMe = $("#ranking-me");
+    const rankingMeName = $("#ranking-me-name");
+    const rankingMeStats = $("#ranking-me-stats");
+    const rankingMePos = $("#ranking-me-pos");
 
     let editingStage1 = false;
     let editingStage2 = false;
@@ -229,6 +233,8 @@ function initProde() {
         results: {},
         leaderboard: [],
     };
+    // loading: todavía no respondió el servidor · ready: hay estado · error: falló la primera carga
+    let prodeStateStatus = "loading";
 
     const s1Picks = { qf1: { a: "0", b: "0", pen: "" }, qf2: { a: "0", b: "0", pen: "" }, qf3: { a: "0", b: "0", pen: "" }, qf4: { a: "0", b: "0", pen: "" } };
     const s2Picks = {
@@ -1181,6 +1187,14 @@ function initProde() {
         return `${aName} ${pick.a}-${pick.b} ${bName}${penTxt}`;
     };
 
+    const rankBadge = (rank, points) => {
+        if (!(Number(points) > 0)) return "–";
+        if (rank === 1) return "🥇";
+        if (rank === 2) return "🥈";
+        if (rank === 3) return "🥉";
+        return `#${rank}`;
+    };
+
     const renderRanking = () => {
         const list = [...(serverState.leaderboard || [])];
 
@@ -1197,6 +1211,31 @@ function initProde() {
                 stage1Picks: null,
                 stage2Picks: null,
             });
+        }
+
+        // Fila propia: el ranking público no expone @Instagram, así que se busca por el
+        // nombre visible guardado en este navegador. Si hay homónimos, no se marca nada.
+        const myName = String(local.player?.name || local.stage1?.name || local.stage2?.name || "").trim().toLowerCase();
+        const myRows = myName
+            ? list.filter((pl) => String(pl.name || "").trim().toLowerCase() === myName)
+            : [];
+        const me = myRows.length === 1 ? myRows[0] : null;
+        const myRank = me
+            ? list.findIndex((other) => other.points === me.points && other.exacts === me.exacts) + 1
+            : 0;
+
+        if (rankingMe) {
+            rankingMe.hidden = !me;
+            if (me) {
+                if (rankingMeName) rankingMeName.textContent = me.name;
+                if (rankingMeStats) {
+                    rankingMeStats.textContent = `${me.points} pts · ${me.exacts} ${me.exacts === 1 ? "exacto" : "exactos"}`;
+                }
+                if (rankingMePos) {
+                    rankingMePos.textContent = rankBadge(myRank, me.points);
+                    rankingMePos.classList.toggle("ranking-me__pos--top", Number(me.points) > 0 && myRank <= 3);
+                }
+            }
         }
 
         if (rankingAuditNote) {
@@ -1225,9 +1264,11 @@ function initProde() {
 
         filtered.forEach((pl) => {
             const realRank = list.findIndex((other) => other.points === pl.points && other.exacts === pl.exacts) + 1;
-            const medal = realRank === 1 ? "🥇" : realRank === 2 ? "🥈" : realRank === 3 ? "🥉" : `#${realRank}`;
+            const hasPoints = Number(pl.points) > 0;
+            const isMe = me === pl;
+            const medal = rankBadge(realRank, pl.points);
             const li = document.createElement("li");
-            li.className = `rank-item${realRank === 1 ? " rank-item--first" : ""}`;
+            li.className = `rank-item${hasPoints && realRank === 1 ? " rank-item--first" : ""}${isMe ? " rank-item--me" : ""}`;
 
             const canExpand = Boolean(pl.stage1Picks || pl.stage2Picks);
             const rowBtn = document.createElement("button");
@@ -1248,6 +1289,12 @@ function initProde() {
             pName.className = "rank-player__name";
             pName.textContent = pl.name;
             top.appendChild(pName);
+            if (isMe) {
+                const meTag = document.createElement("span");
+                meTag.className = "rank-player__me";
+                meTag.textContent = "Vos";
+                top.appendChild(meTag);
+            }
 
             const sub = document.createElement("div");
             sub.className = "rank-player__sub";
@@ -1641,33 +1688,44 @@ function initProde() {
         if (serverState.matchStats && typeof serverState.matchStats === "object") {
             return serverState.matchStats;
         }
-        // Fallback si el servidor aún no devuelve matchStats: usa pronósticos propios locales si existen
-        const map = {};
-        if (local.stage1 && local.stage1.picks) {
-            QF_MATCHES.forEach((m) => {
-                const p = local.stage1.picks[m.key];
-                if (!p) return;
-                const a = Number(p.a);
-                const b = Number(p.b);
-                map[m.key] = {
-                    a: a > b ? 1 : 0,
-                    draw: a === b ? 1 : 0,
-                    b: b > a ? 1 : 0,
-                    total: 1,
-                };
-            });
-        }
-        return map;
+        return {};
     };
 
     const renderFixtureStats = () => {
         const statsMap = getMatchStatsMap();
         const subEl = $("#fixture-consensus-sub");
 
+        if (subEl) {
+            subEl.textContent =
+                prodeStateStatus === "loading"
+                    ? "Cargando tendencias…"
+                    : prodeStateStatus === "error"
+                        ? "No se pudieron cargar las tendencias"
+                        : "¿Qué piensa la gente?";
+        }
+
         QF_MATCHES.forEach((m) => {
             const box = $(`[data-fixture-stats="${m.key}"]`);
             if (!box) return;
             box.replaceChildren();
+
+            if (prodeStateStatus === "loading") {
+                const loading = document.createElement("div");
+                loading.className = "fixture-consensus__loading";
+                loading.setAttribute("role", "status");
+                loading.setAttribute("aria-label", "Cargando tendencias");
+                for (let i = 0; i < 3; i++) loading.appendChild(document.createElement("span"));
+                box.appendChild(loading);
+                return;
+            }
+
+            if (prodeStateStatus === "error") {
+                const err = document.createElement("p");
+                err.className = "fixture-consensus__empty";
+                err.textContent = "Sin conexión con el servidor · Actualizá la página";
+                box.appendChild(err);
+                return;
+            }
 
             const st = statsMap[m.key] || {};
             const hasVotes = typeof st.hasVotes === "boolean" ? st.hasVotes : Number(st.total) > 0;
@@ -1701,10 +1759,6 @@ function initProde() {
 
             box.appendChild(bar);
         });
-
-        if (subEl) {
-            subEl.textContent = "¿Qué piensa la gente?";
-        }
     };
 
     /* ---------- Carga de estado desde el servidor ---------- */
@@ -1727,7 +1781,7 @@ function initProde() {
         }
     };
     const currentStateSigs = () => ({
-        stats: sigOf(serverState.matchStats || {}),
+        stats: sigOf([prodeStateStatus, serverState.matchStats || {}]),
         stage1: sigOf([serverState.stage1Open, serverState.results || {}]),
         stage2: sigOf([
             serverState.stage2Open,
@@ -1766,6 +1820,7 @@ function initProde() {
     /** Descarga el estado público del Prode. Devuelve true si se actualizó. */
     const loadProdeState = async ({ silent = false } = {}) => {
         if (!SCRIPT_URL) {
+            prodeStateStatus = "ready";
             if (!silent) renderAll();
             return false;
         }
@@ -1776,9 +1831,11 @@ function initProde() {
                     const data = await res.json().catch(() => ({}));
                     if (res.ok && data && data.ok && data.prode) {
                         serverState = data;
+                        prodeStateStatus = "ready";
                         return true;
                     }
                 } catch (_) { }
+                if (prodeStateStatus === "loading") prodeStateStatus = "error";
                 return false;
             })();
         }
@@ -1788,6 +1845,8 @@ function initProde() {
         if (ok) {
             if (silent) renderAllIfChanged();
             else renderAll();
+        } else if (!silent && prodeStateStatus === "error") {
+            renderAll();
         }
         return ok;
     };

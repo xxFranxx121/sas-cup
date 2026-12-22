@@ -26,7 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=38">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=40">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
@@ -744,6 +744,15 @@
                     </button>
                 </div>
 
+                <div class="ranking-me" id="ranking-me" hidden>
+                    <span class="ranking-me__tag">Vos</span>
+                    <div class="ranking-me__info">
+                        <strong class="ranking-me__name" id="ranking-me-name"></strong>
+                        <span class="ranking-me__stats" id="ranking-me-stats"></span>
+                    </div>
+                    <span class="ranking-me__pos" id="ranking-me-pos"></span>
+                </div>
+
                 <div class="prode-status-bar prode-status-bar--info" id="ranking-audit-note"></div>
 
                 <div class="ranking-empty" id="ranking-empty">
@@ -757,7 +766,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js?v=23"></script>
+    <script src="assets/js/inscripcion.js?v=25"></script>
 </body>
 
 </html>
