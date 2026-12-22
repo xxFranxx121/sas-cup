@@ -19,7 +19,7 @@ const SHEET_NAME = "Inscripciones";
 const RESULTS_SHEET_NAME = "Resultados";
 const STAGE1_SHEET_NAME = "Prode_Etapa1";
 const STAGE2_SHEET_NAME = "Prode_Etapa2";
-const PRODE_CACHE_KEY = "sascup_prode_v2";
+const PRODE_CACHE_KEY = "sascup_prode_v3";
 
 const BRACKET_PAIRS = {
   qf1: ["hermas", "atlas"],
@@ -394,6 +394,21 @@ function maskInstagram_(ig) {
   if (h.length <= 2) return "@" + h[0] + "*";
   if (h.length <= 5) return "@" + h.slice(0, 2) + "*".repeat(h.length - 2);
   return "@" + h.slice(0, 2) + "*".repeat(Math.min(4, h.length - 4)) + h.slice(-2);
+}
+
+function roundToHundred_(counts) {
+  const total = counts.reduce((s, n) => s + n, 0);
+  if (!total) return counts.map(() => 0);
+  const raw = counts.map((n) => (n / total) * 100);
+  const floored = raw.map((v) => Math.floor(v));
+  let rem = 100 - floored.reduce((s, v) => s + v, 0);
+  const order = raw
+    .map((v, idx) => ({ idx, frac: v - floored[idx] }))
+    .sort((x, y) => y.frac - x.frac);
+  for (let i = 0; i < order.length && rem > 0; i++, rem--) {
+    floored[order[i].idx]++;
+  }
+  return floored;
 }
 
 function hashPin_(rawPin) {
@@ -903,7 +918,6 @@ function getProdeState_() {
   const ensurePlayer = (igKey, name, dateObj) => {
     if (!players[igKey]) {
       players[igKey] = {
-        instagramMasked: maskInstagram_(igKey),
         name: name,
         firstTimestamp: dateObj instanceof Date ? dateObj.getTime() : Date.now(),
         submittedAt: dateObj instanceof Date ? dateObj.toISOString() : "",
@@ -1001,11 +1015,7 @@ function getProdeState_() {
     }
 
     return {
-      code: pl.code1 || pl.code2,
-      code1: pl.code1,
-      code2: pl.code2,
       name: pl.name,
-      instagramMasked: pl.instagramMasked,
       points: stage1Points + stage2Points,
       stage1Points: stage1Points,
       stage2Points: stage2Points,
@@ -1013,8 +1023,7 @@ function getProdeState_() {
       hasStage1: pl.hasStage1,
       hasStage2: pl.hasStage2,
       submittedAt: pl.submittedAt,
-      firstTimestamp: pl.firstTimestamp,
-      // Auditoría pública: solo expone los pronósticos cuando ya cerró la etapa correspondiente
+      // Auditoría pública: solo expone los pronósticos cuando ya cerró la instancia correspondiente
       stage1Picks: !stage1Open ? pl.s1 : null,
       stage2Picks: stage2Closed ? pl.s2 : null,
       breakdown: !stage1Open ? breakdown : null,
@@ -1027,10 +1036,10 @@ function getProdeState_() {
     return String(a.name || "").localeCompare(String(b.name || ""));
   });
 
-  const matchStats = {};
+  const rawStats = {};
   const initStat = (k) => {
-    if (!matchStats[k]) matchStats[k] = { a: 0, draw: 0, b: 0, total: 0 };
-    return matchStats[k];
+    if (!rawStats[k]) rawStats[k] = { a: 0, draw: 0, b: 0, total: 0 };
+    return rawStats[k];
   };
   const tallyStat = (k, pick) => {
     if (!pick) return;
@@ -1051,6 +1060,19 @@ function getProdeState_() {
     }
   });
 
+  // Solo expone porcentajes agregados (sin cantidades absolutas de votos ni total de participantes)
+  const matchStats = {};
+  Object.keys(rawStats).forEach((k) => {
+    const st = rawStats[k];
+    const pcts = roundToHundred_([st.a, st.draw, st.b]);
+    matchStats[k] = {
+      a: pcts[0],
+      draw: pcts[1],
+      b: pcts[2],
+      hasVotes: st.total > 0,
+    };
+  });
+
   const payload = {
     ok: true,
     prode: true,
@@ -1063,7 +1085,6 @@ function getProdeState_() {
     allQFsFinished: official.allQFsFinished,
     results: m,
     matchStats: matchStats,
-    totalPlayers: leaderboard.length,
     leaderboard: leaderboard,
   };
 
