@@ -300,6 +300,17 @@ function initProde() {
     tabs.forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.prodeTab)));
     s2LockedCta?.addEventListener("click", () => switchTab("stage1"));
 
+    const bracketTabs = $$("[data-bracket-tab]");
+    const setBracketCup = (cup) => {
+        if (s2LockedCups) s2LockedCups.dataset.mobileCup = cup;
+        bracketTabs.forEach((tab) => {
+            const active = tab.dataset.bracketTab === cup;
+            tab.classList.toggle("is-active", active);
+            tab.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+    };
+    bracketTabs.forEach((tab) => tab.addEventListener("click", () => setBracketCup(tab.dataset.bracketTab)));
+
     /* ---------- Render tarjeta de marcador ---------- */
     const createTeamSlotEl = (teamId, placeholderText, side, pickObj, onChange, disabled) => {
         const wrap = document.createElement("div");
@@ -1097,6 +1108,49 @@ function initProde() {
         );
     };
 
+    const renderBracketQf = () => {
+        const box = $("#s2-bracket-qf");
+        if (!box) return;
+        ["qf1", "qf2", "qf3", "qf4"].forEach((key) => {
+            const match = QF_MATCHES.find((m) => m.key === key);
+            if (!match) return;
+            const card = document.createElement("div");
+            card.className = "bracket-qf";
+            card.dataset.qf = key;
+
+            const top = document.createElement("div");
+            top.className = "bracket-qf__top";
+            const tag = document.createElement("span");
+            tag.className = "bracket-qf__tag";
+            tag.textContent = key.toUpperCase();
+            const time = document.createElement("span");
+            time.className = "bracket-qf__time";
+            time.textContent = match.label.replace("Cuartos · ", "");
+            top.append(tag, time);
+            card.appendChild(top);
+
+            [match.a, match.b].forEach((teamId) => {
+                const team = TEAMS[teamId];
+                if (!team) return;
+                const row = document.createElement("span");
+                row.className = "bracket-qf__team";
+                const img = document.createElement("img");
+                img.className = "bracket-qf__crest";
+                img.src = team.img;
+                img.alt = "";
+                img.width = 18;
+                img.height = 18;
+                img.loading = "lazy";
+                const name = document.createElement("span");
+                name.textContent = team.name;
+                row.append(img, name);
+                card.appendChild(row);
+            });
+
+            box.appendChild(card);
+        });
+    };
+
     const renderLockedCard = (closed) => {
         if (!s2Locked) return;
         s2Locked.hidden = false;
@@ -1875,6 +1929,7 @@ function initProde() {
         toast(ok ? "Tabla actualizada" : "No se pudo actualizar. Revisá tu conexión.");
     });
 
+    renderBracketQf();
     renderAll();
     loadProdeState();
     startAutoRefresh();

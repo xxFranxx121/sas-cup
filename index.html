@@ -26,7 +26,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="assets/css/inscripcion.css?v=40">
+    <link rel="stylesheet" href="assets/css/inscripcion.css?v=42">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-4YS0Z68QMK"></script>
@@ -553,80 +553,106 @@
                         </div>
                     </div>
 
-                    <div class="prode-locked-card__cups" id="s2-locked-cups">
-                        <article class="locked-cup locked-cup--gold">
-                            <header class="locked-cup__head">
-                                <span class="locked-cup__tag">Copa Oro</span>
-                                <h4>SAS Cup</h4>
-                            </header>
-                            <ul class="locked-cup__slots">
-                                <li class="locked-cup__slot">
-                                    <span class="locked-cup__match">Semi 1</span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador QF1</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador QF2</span>
-                                    </div>
-                                </li>
-                                <li class="locked-cup__slot">
-                                    <span class="locked-cup__match">Semi 2</span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador QF3</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador QF4</span>
-                                    </div>
-                                </li>
-                                <li class="locked-cup__slot locked-cup__slot--final">
-                                    <span class="locked-cup__match">Final<b class="locked-cup__bonus">+5
-                                            campeón</b></span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador Semi 1</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
-                                                aria-hidden="true"></i>Ganador Semi 2</span>
-                                    </div>
-                                </li>
-                            </ul>
-                        </article>
+                    <div class="bracket" id="s2-locked-cups" data-mobile-cup="oro">
+                        <div class="bracket__legend">
+                            <span class="bracket__legend-cup bracket__legend-cup--silver">Copa Plata · Revancha</span>
+                            <span class="bracket__legend-center">
+                                <b>Cuartos de final</b>
+                                <span>Ganadores → Oro · Perdedores → Plata</span>
+                            </span>
+                            <span class="bracket__legend-cup bracket__legend-cup--gold">Copa Oro · SAS Cup</span>
+                        </div>
 
-                        <article class="locked-cup locked-cup--silver">
-                            <header class="locked-cup__head">
-                                <span class="locked-cup__tag">Copa Plata</span>
-                                <h4>Revancha</h4>
-                            </header>
-                            <ul class="locked-cup__slots">
-                                <li class="locked-cup__slot">
-                                    <span class="locked-cup__match">Semi 1</span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                        <div class="bracket__grid">
+                            <div class="bracket__tabs" role="group" aria-label="Elegí una copa">
+                                <button type="button" class="bracket__tab is-active" aria-pressed="true"
+                                    data-bracket-tab="oro">Copa Oro</button>
+                                <button type="button" class="bracket__tab" aria-pressed="false"
+                                    data-bracket-tab="plata">Copa Plata</button>
+                            </div>
+
+                            <div class="bracket__side bracket__side--plata" id="bracket-plata">
+                                <article
+                                    class="bracket-card bracket-card--silver bracket-card--semi bracket-card--semi1-plata">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Semi 1 · Plata</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Perdedor QF1</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Perdedor QF2</span>
                                     </div>
-                                </li>
-                                <li class="locked-cup__slot">
-                                    <span class="locked-cup__match">Semi 2</span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                </article>
+                                <article
+                                    class="bracket-card bracket-card--silver bracket-card--semi bracket-card--semi2-plata">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Semi 2 · Plata</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Perdedor QF3</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Perdedor QF4</span>
                                     </div>
-                                </li>
-                                <li class="locked-cup__slot locked-cup__slot--final">
-                                    <span class="locked-cup__match">Final<b class="locked-cup__bonus">+5
-                                            campeón</b></span>
-                                    <div class="locked-cup__teams">
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                </article>
+                                <article
+                                    class="bracket-card bracket-card--silver bracket-card--final bracket-card--final-plata">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Final · Plata</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Ganador Semi 1</span>
-                                        <span class="locked-cup__team"><i class="locked-cup__crest"
+                                        <span class="bracket-team"><i class="bracket-team__crest"
                                                 aria-hidden="true"></i>Ganador Semi 2</span>
                                     </div>
-                                </li>
-                            </ul>
-                        </article>
+                                </article>
+                            </div>
+
+                            <div class="bracket__center" id="s2-bracket-qf">
+                                <span class="bracket__mobile-title">Cuartos de final</span>
+                            </div>
+
+                            <div class="bracket__side bracket__side--oro" id="bracket-oro">
+                                <article
+                                    class="bracket-card bracket-card--gold bracket-card--semi bracket-card--semi1-oro">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Semi 1 · Oro</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador QF1</span>
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador QF2</span>
+                                    </div>
+                                </article>
+                                <article
+                                    class="bracket-card bracket-card--gold bracket-card--semi bracket-card--semi2-oro">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Semi 2 · Oro</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador QF3</span>
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador QF4</span>
+                                    </div>
+                                </article>
+                                <article
+                                    class="bracket-card bracket-card--gold bracket-card--final bracket-card--final-oro">
+                                    <header class="bracket-card__head">
+                                        <span class="bracket-card__round">Final · Oro</span>
+                                    </header>
+                                    <div class="bracket-card__teams">
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador Semi 1</span>
+                                        <span class="bracket-team"><i class="bracket-team__crest"
+                                                aria-hidden="true"></i>Ganador Semi 2</span>
+                                    </div>
+                                </article>
+                            </div>
+                        </div>
                     </div>
 
                     <button type="button" class="btn-secondary prode-locked-card__cta" id="s2-locked-cta">
@@ -766,7 +792,7 @@
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-    <script src="assets/js/inscripcion.js?v=25"></script>
+    <script src="assets/js/inscripcion.js?v=26"></script>
 </body>
 
 </html>
