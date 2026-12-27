@@ -115,11 +115,11 @@ function initProde() {
         qf4: "Cuartos · 18:50 hs",
         qf2: "Cuartos · 19:40 hs",
         qf1: "Cuartos · 20:30 hs",
-        sf1: "Semi 1 Oro",
-        sf2: "Semi 2 Oro",
-        final: "Final Copa Oro",
-        sp1: "Semi 1 Plata",
-        sp2: "Semi 2 Plata",
+        sf1: "Semi 2 Oro",
+        sf2: "Semi 1 Oro",
+        final: "Gran Final Copa Oro",
+        sp1: "Semi 2 Plata",
+        sp2: "Semi 1 Plata",
         finalPlata: "Final Copa Plata",
     };
 
@@ -182,6 +182,8 @@ function initProde() {
 
     let editingStage1 = false;
     let editingStage2 = false;
+    let userPickedTab = false;
+    let initialTabApplied = false;
 
     const maskIg = (ig) => {
         const h = String(ig || "").replace(/^@+/, "");
@@ -297,8 +299,14 @@ function initProde() {
             if (panel) panel.hidden = k !== tabName;
         });
     };
-    tabs.forEach((t) => t.addEventListener("click", () => switchTab(t.dataset.prodeTab)));
-    s2LockedCta?.addEventListener("click", () => switchTab("stage1"));
+    tabs.forEach((t) => t.addEventListener("click", () => {
+        userPickedTab = true;
+        switchTab(t.dataset.prodeTab);
+    }));
+    s2LockedCta?.addEventListener("click", () => {
+        userPickedTab = true;
+        switchTab("stage1");
+    });
 
     const bracketTabs = $$("[data-bracket-tab]");
     const setBracketCup = (cup) => {
@@ -1012,20 +1020,8 @@ function initProde() {
         const t = getStage2Teams();
         s2GoldEl.replaceChildren(
             buildScoreCard({
-                matchKey: "sf1",
-                label: "Semi 1 Copa Oro · Dom 18:00 hs",
-                teamA: t.sf1A,
-                teamB: t.sf1B,
-                phA: "Ganador C1",
-                phB: "Ganador C2",
-                pickObj: s2Picks.sf1,
-                variant: "gold",
-                disabled: false,
-                onUpdate: renderStage2Finals,
-            }),
-            buildScoreCard({
                 matchKey: "sf2",
-                label: "Semi 2 Copa Oro · Dom 18:00 hs",
+                label: "Semi 1 Copa Oro · Dom 19:00 hs",
                 teamA: t.sf2A,
                 teamB: t.sf2B,
                 phA: "Ganador C3",
@@ -1034,30 +1030,42 @@ function initProde() {
                 variant: "gold",
                 disabled: false,
                 onUpdate: renderStage2Finals,
+            }),
+            buildScoreCard({
+                matchKey: "sf1",
+                label: "Semi 2 Copa Oro · Dom 19:00 hs",
+                teamA: t.sf1A,
+                teamB: t.sf1B,
+                phA: "Ganador C1",
+                phB: "Ganador C2",
+                pickObj: s2Picks.sf1,
+                variant: "gold",
+                disabled: false,
+                onUpdate: renderStage2Finals,
             })
         );
 
         s2SilverEl.replaceChildren(
             buildScoreCard({
-                matchKey: "sp1",
-                label: "Semi 1 Copa Plata · Dom 18:00 hs",
-                teamA: t.sp1A,
-                teamB: t.sp1B,
-                phA: "2do Cruce 1",
-                phB: "2do Cruce 2",
-                pickObj: s2Picks.sp1,
-                variant: "silver",
-                disabled: false,
-                onUpdate: renderStage2Finals,
-            }),
-            buildScoreCard({
                 matchKey: "sp2",
-                label: "Semi 2 Copa Plata · Dom 18:00 hs",
+                label: "Semi 1 Copa Plata · Dom 18:00 hs",
                 teamA: t.sp2A,
                 teamB: t.sp2B,
                 phA: "2do Cruce 3",
                 phB: "2do Cruce 4",
                 pickObj: s2Picks.sp2,
+                variant: "silver",
+                disabled: false,
+                onUpdate: renderStage2Finals,
+            }),
+            buildScoreCard({
+                matchKey: "sp1",
+                label: "Semi 2 Copa Plata · Dom 18:00 hs",
+                teamA: t.sp1A,
+                teamB: t.sp1B,
+                phA: "2do Cruce 1",
+                phB: "2do Cruce 2",
+                pickObj: s2Picks.sp1,
                 variant: "silver",
                 disabled: false,
                 onUpdate: renderStage2Finals,
@@ -1096,7 +1104,7 @@ function initProde() {
         s2SilverEl.appendChild(
             buildScoreCard({
                 matchKey: "finalPlata",
-                label: "Gran Final Copa Plata · Dom 21:00 hs",
+                label: "Final Copa Plata · Dom 20:00 hs",
                 teamA: t.finPlataA,
                 teamB: t.finPlataB,
                 phA: "Ganador Semi 1 Plata",
@@ -1722,44 +1730,117 @@ function initProde() {
         }
     });
 
-    /* ---------- Tendencia previa en Fixture (estilo Promiedos) ---------- */
-    const roundToHundred = (counts) => {
-        const total = counts.reduce((s, n) => s + n, 0);
-        if (!total) return counts.map(() => 0);
-        const raw = counts.map((n) => (n / total) * 100);
-        const floored = raw.map((v) => Math.floor(v));
-        let rem = 100 - floored.reduce((s, v) => s + v, 0);
-        const order = raw
-            .map((v, idx) => ({ idx, frac: v - floored[idx] }))
-            .sort((x, y) => y.frac - x.frac);
-        for (let i = 0; i < order.length && rem > 0; i++, rem--) {
-            floored[order[i].idx]++;
-        }
-        return floored;
+    /* ---------- Tendencia previa y resultados en Fixture ---------- */
+    const getOrientedMatchData = (matchKey, leftTeamId, rightTeamId) => {
+        const real = serverState.results?.[matchKey] || null;
+        const stats = serverState.matchStats?.[matchKey] || null;
+        const reversed = Boolean(
+            real &&
+            real.teamA &&
+            real.teamB &&
+            ((leftTeamId && leftTeamId === real.teamB) || (rightTeamId && rightTeamId === real.teamA))
+        );
+
+        const pctA = stats ? Number(reversed ? stats.b : stats.a) || 0 : 0;
+        const pctDraw = stats ? Number(stats.draw) || 0 : 0;
+        const pctB = stats ? Number(reversed ? stats.a : stats.b) || 0 : 0;
+        const hasVotes = Boolean(
+            stats && (typeof stats.hasVotes === "boolean" ? stats.hasVotes : Number(stats.total) > 0)
+        );
+
+        const scoreA = real && real.finished ? (reversed ? real.b : real.a) : null;
+        const scoreB = real && real.finished ? (reversed ? real.a : real.b) : null;
+
+        return { real, reversed, pctA, pctDraw, pctB, hasVotes, scoreA, scoreB };
     };
 
-    const getMatchStatsMap = () => {
-        if (serverState.matchStats && typeof serverState.matchStats === "object") {
-            return serverState.matchStats;
+    const renderFixtureTeamSlot = (slotEl, teamId, placeholder, side, real) => {
+        if (!slotEl) return;
+        const isRight = side === "b";
+        const team = teamId ? TEAMS[teamId] : null;
+        const isWinner = Boolean(real && real.finished && teamId && real.winner === teamId);
+        const isLoser = Boolean(real && real.finished && teamId && real.loser === teamId);
+
+        slotEl.classList.toggle("fixture-team--winner", isWinner);
+        slotEl.classList.toggle("fixture-team--loser", isLoser);
+
+        slotEl.replaceChildren();
+        const nameSpan = document.createElement("span");
+        nameSpan.className = team ? "fixture-team__name" : "fixture-team__name fixture-team__name--empty";
+        nameSpan.textContent = team ? team.name : (placeholder || "A definir");
+
+        if (team) {
+            const img = document.createElement("img");
+            img.className = "fixture-team__crest";
+            img.src = team.img;
+            img.alt = team.name;
+            img.width = 40;
+            img.height = 40;
+            if (isRight) slotEl.append(img, nameSpan);
+            else slotEl.append(nameSpan, img);
+        } else {
+            slotEl.appendChild(nameSpan);
         }
-        return {};
     };
 
     const renderFixtureStats = () => {
-        const statsMap = getMatchStatsMap();
         const subEl = $("#fixture-consensus-sub");
+        const ctaBtn = $("#btn-go-vote");
+
+        if (ctaBtn) {
+            ctaBtn.textContent = serverState.stage2Closed ? "Ver Ranking del Prode ↓" : "Jugar al Prode ↓";
+        }
 
         if (subEl) {
             subEl.textContent =
                 prodeStateStatus === "loading"
-                    ? "Cargando tendencias…"
+                    ? "Cargando programación y tendencias…"
                     : prodeStateStatus === "error"
-                        ? "No se pudieron cargar las tendencias"
+                        ? "No se pudieron cargar los resultados"
                         : "¿Qué piensa la gente?";
         }
 
-        QF_MATCHES.forEach((m) => {
-            const box = $(`[data-fixture-stats="${m.key}"]`);
+        $$("[data-fixture-match]").forEach((row) => {
+            const matchKey = row.dataset.fixtureMatch;
+            if (!matchKey) return;
+
+            const real = serverState.results?.[matchKey] || null;
+            const leftTeamId = row.dataset.teamA || real?.teamA || "";
+            const rightTeamId = row.dataset.teamB || real?.teamB || "";
+            const data = getOrientedMatchData(matchKey, leftTeamId, rightTeamId);
+
+            // Actualiza nombres/escudos dinámicos (para finales A definir y ganadores/perdedores)
+            const leftSlot = row.querySelector('[data-fixture-side="a"]');
+            const rightSlot = row.querySelector('[data-fixture-side="b"]');
+            if (row.dataset.placeholderA || row.dataset.placeholderB || real?.finished) {
+                renderFixtureTeamSlot(leftSlot, leftTeamId, row.dataset.placeholderA, "a", real);
+                renderFixtureTeamSlot(rightSlot, rightTeamId, row.dataset.placeholderB, "b", real);
+            }
+
+            // Centro: marcador oficial si terminó en Excel, o VS si todavía no se jugó
+            const centerEl = row.querySelector("[data-fixture-center]");
+            const noteEl = row.querySelector("[data-fixture-note]");
+            if (centerEl) {
+                if (real && real.finished) {
+                    centerEl.className = "fixture-row__score";
+                    centerEl.textContent = `${data.scoreA} - ${data.scoreB}`;
+                } else {
+                    centerEl.className = "fixture-row__vs";
+                    centerEl.textContent = "VS";
+                }
+            }
+            if (noteEl) {
+                if (real && real.finished && real.a === real.b && TEAMS[real.winner]) {
+                    noteEl.textContent = `Penales: ${TEAMS[real.winner].name}`;
+                    noteEl.hidden = false;
+                } else {
+                    noteEl.textContent = "";
+                    noteEl.hidden = true;
+                }
+            }
+
+            // Barra de tendencias del Prode (solo en partidos que tienen [data-fixture-stats])
+            const box = row.querySelector("[data-fixture-stats]");
             if (!box) return;
             box.replaceChildren();
 
@@ -1781,10 +1862,7 @@ function initProde() {
                 return;
             }
 
-            const st = statsMap[m.key] || {};
-            const hasVotes = typeof st.hasVotes === "boolean" ? st.hasVotes : Number(st.total) > 0;
-
-            if (!hasVotes) {
+            if (!data.hasVotes) {
                 const empty = document.createElement("p");
                 empty.className = "fixture-consensus__empty";
                 empty.textContent = "Todavía sin pronósticos · Completá el Prode abajo para sumar el tuyo";
@@ -1792,9 +1870,6 @@ function initProde() {
                 return;
             }
 
-            const [pA, pD, pB] = typeof st.hasVotes === "boolean"
-                ? [Number(st.a) || 0, Number(st.draw) || 0, Number(st.b) || 0]
-                : roundToHundred([st.a || 0, st.draw || 0, st.b || 0]);
             const bar = document.createElement("div");
             bar.className = "fixture-consensus__bar";
 
@@ -1807,17 +1882,67 @@ function initProde() {
                 seg.textContent = `${pct}%`;
                 bar.appendChild(seg);
             };
-            addSeg(pA, "fixture-consensus__seg--a", TEAMS[m.a]?.name || "Local");
-            addSeg(pD, "fixture-consensus__seg--draw", "Empate");
-            addSeg(pB, "fixture-consensus__seg--b", TEAMS[m.b]?.name || "Visitante");
+            addSeg(data.pctA, "fixture-consensus__seg--a", TEAMS[leftTeamId]?.name || "Local");
+            addSeg(data.pctDraw, "fixture-consensus__seg--draw", "Empate");
+            addSeg(data.pctB, "fixture-consensus__seg--b", TEAMS[rightTeamId]?.name || "Visitante");
 
             box.appendChild(bar);
         });
     };
 
     /* ---------- Carga de estado desde el servidor ---------- */
+    const applyDefaultProdeTab = () => {
+        if (initialTabApplied || userPickedTab) return;
+        initialTabApplied = true;
+        if (serverState.stage2Closed) {
+            switchTab("ranking");
+        } else if (!serverState.stage1Open && serverState.stage2Open) {
+            switchTab("stage2");
+        }
+    };
+
+    const renderSquadStatuses = () => {
+        const res = serverState.results || {};
+        const finGold = res.final || {};
+        const finSilver = res.finalPlata || {};
+        $$("[data-squad-team]").forEach((card) => {
+            const teamId = card.dataset.squadTeam;
+            const badge = $("[data-squad-stage]", card);
+            if (!badge || !teamId) return;
+
+            let label = card.classList.contains("squad-card--gold")
+                ? "Semis · Copa Oro"
+                : "Semis · Copa Plata";
+            let isChamp = false;
+
+            if (finGold.winner && finGold.winner === teamId) {
+                label = "Campeón · Copa Oro";
+                isChamp = true;
+            } else if (finGold.winner && (finGold.teamA === teamId || finGold.teamB === teamId)) {
+                label = "Subcampeón · Copa Oro";
+            } else if (finGold.teamA === teamId || finGold.teamB === teamId) {
+                label = "Finalista · Copa Oro";
+            } else if (finSilver.winner && finSilver.winner === teamId) {
+                label = "Campeón · Copa Plata";
+                isChamp = true;
+            } else if (finSilver.winner && (finSilver.teamA === teamId || finSilver.teamB === teamId)) {
+                label = "Subcampeón · Copa Plata";
+            } else if (finSilver.teamA === teamId || finSilver.teamB === teamId) {
+                label = "Finalista · Copa Plata";
+            } else if ((res.sf1?.loser === teamId) || (res.sf2?.loser === teamId)) {
+                label = "Semifinalista · Oro";
+            } else if ((res.sp1?.loser === teamId) || (res.sp2?.loser === teamId)) {
+                label = "Semifinalista · Plata";
+            }
+
+            badge.textContent = label;
+            badge.classList.toggle("squad-card__stage--champ", isChamp);
+        });
+    };
+
     const renderAll = () => {
         renderFixtureStats();
+        renderSquadStatuses();
         renderStage1();
         renderStage2();
         renderRanking();
@@ -1835,7 +1960,7 @@ function initProde() {
         }
     };
     const currentStateSigs = () => ({
-        stats: sigOf([prodeStateStatus, serverState.matchStats || {}]),
+        stats: sigOf([prodeStateStatus, serverState.matchStats || {}, serverState.results || {}, serverState.stage2Closed]),
         stage1: sigOf([serverState.stage1Open, serverState.results || {}]),
         stage2: sigOf([
             serverState.stage2Open,
@@ -1854,6 +1979,7 @@ function initProde() {
         const sigs = currentStateSigs();
         if (sigs.stats !== renderSigs.stats) {
             renderFixtureStats();
+            renderSquadStatuses();
             renderSigs.stats = sigs.stats;
         }
         if (sigs.stage1 !== renderSigs.stage1) {
@@ -1897,6 +2023,7 @@ function initProde() {
         const ok = await pending;
         if (stateFetchInFlight === pending) stateFetchInFlight = null;
         if (ok) {
+            applyDefaultProdeTab();
             if (silent) renderAllIfChanged();
             else renderAll();
         } else if (!silent && prodeStateStatus === "error") {
